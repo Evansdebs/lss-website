@@ -3,9 +3,11 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import {
-  BookOpen, CalendarDays, Download, FileCheck2, Images, Info, LayoutDashboard, LogOut,
-  Mail, Megaphone, Menu, Newspaper, Settings, Shield, Users, X,
+  BarChart3, Bell, BookOpen, CalendarDays, CalendarRange, Download, FileCheck2, FolderOpen,
+  Globe, HelpCircle, Home, Images, Info, LayoutDashboard, Lock, LogOut,
+  Mail, Megaphone, Menu, MessageSquareQuote, Newspaper, Search, Settings, Shield, Trash2, Users, X,
 } from "lucide-react";
+import { globalSearchAction } from "@/server/actions/admin-suite";
 import type { AdminSession } from "@/lib/auth/session";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
@@ -14,16 +16,26 @@ import { toast } from "sonner";
 
 const NAV = [
   { label: "Dashboard Overview", href: "/admin", icon: LayoutDashboard, roles: ["super_admin", "admin", "editor"] },
+  { label: "Analytics & Reports", href: "/admin/analytics", icon: BarChart3, roles: ["super_admin", "admin"] },
+  { label: "Notifications", href: "/admin/notifications", icon: Bell, roles: ["super_admin", "admin", "editor"] },
   { label: "Manage Admissions", href: "/admin/admissions", icon: FileCheck2, roles: ["super_admin", "admin"] },
+  { label: "Contact Enquiries", href: "/admin/enquiries", icon: Mail, roles: ["super_admin", "admin"] },
+  { label: "Homepage Manager", href: "/admin/homepage", icon: Home, roles: ["super_admin", "admin"] },
   { label: "Manage News", href: "/admin/news", icon: Newspaper, roles: ["super_admin", "admin", "editor"] },
   { label: "Manage Announcements", href: "/admin/announcements", icon: Megaphone, roles: ["super_admin", "admin", "editor"] },
   { label: "Manage Events", href: "/admin/events", icon: CalendarDays, roles: ["super_admin", "admin", "editor"] },
+  { label: "Academic Calendar", href: "/admin/calendar", icon: CalendarRange, roles: ["super_admin", "admin", "editor"] },
   { label: "Manage Gallery", href: "/admin/gallery", icon: Images, roles: ["super_admin", "admin", "editor"] },
+  { label: "Media Library", href: "/admin/media", icon: FolderOpen, roles: ["super_admin", "admin", "editor"] },
+  { label: "FAQs", href: "/admin/faqs", icon: HelpCircle, roles: ["super_admin", "admin", "editor"] },
+  { label: "Testimonials", href: "/admin/testimonials", icon: MessageSquareQuote, roles: ["super_admin", "admin", "editor"] },
   { label: "School Information", href: "/admin/school-info", icon: Info, roles: ["super_admin", "admin"] },
   { label: "Staff Profiles", href: "/admin/staff", icon: Users, roles: ["super_admin", "admin"] },
   { label: "Academic Programmes", href: "/admin/programmes", icon: BookOpen, roles: ["super_admin", "admin"] },
   { label: "Manage Downloads", href: "/admin/downloads", icon: Download, roles: ["super_admin", "admin", "editor"] },
-  { label: "Contact Enquiries", href: "/admin/enquiries", icon: Mail, roles: ["super_admin", "admin"] },
+  { label: "SEO Management", href: "/admin/seo", icon: Globe, roles: ["super_admin", "admin"] },
+  { label: "Trash & Revisions", href: "/admin/trash", icon: Trash2, roles: ["super_admin", "admin"] },
+  { label: "Security & Backups", href: "/admin/security", icon: Lock, roles: ["super_admin", "admin", "editor"] },
   { label: "User Management", href: "/admin/users", icon: Shield, roles: ["super_admin"] },
   { label: "Website Settings", href: "/admin/settings", icon: Settings, roles: ["super_admin"] },
 ] as const;
@@ -32,6 +44,18 @@ export function AdminShell({ session, children }: { session: AdminSession; child
   const pathname = usePathname();
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchResults, setSearchResults] = useState<{ title: string; subtitle: string; href: string }[]>([]);
+
+  const handleSearch = async (q: string) => {
+    setSearchQuery(q);
+    if (q.trim().length < 2) {
+      setSearchResults([]);
+      return;
+    }
+    const res = await globalSearchAction(q);
+    if (res.ok) setSearchResults(res.data);
+  };
 
   const visibleNav = NAV.filter((n) => (n.roles as readonly string[]).includes(session.role));
 
@@ -109,6 +133,31 @@ export function AdminShell({ session, children }: { session: AdminSession; child
               Administration Dashboard
             </span>
             {session.isDemo && <Badge tone="gold">Local Preview Mode</Badge>}
+          </div>
+          <div className="relative hidden max-w-xs flex-1 md:block">
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => handleSearch(e.target.value)}
+              placeholder="Global search…"
+              className="h-9 w-full rounded-full border border-line bg-bg pl-9 pr-3 text-xs text-ink focus:border-primary focus:outline-none"
+            />
+            {searchResults.length > 0 && (
+              <div className="absolute left-0 right-0 top-11 z-40 rounded-xl border border-line bg-white p-2 shadow-xl">
+                {searchResults.map((r, i) => (
+                  <Link
+                    key={`${r.href}-${i}`}
+                    href={r.href}
+                    onClick={() => { setSearchQuery(""); setSearchResults([]); }}
+                    className="block rounded-lg px-3 py-2 text-xs hover:bg-bg"
+                  >
+                    <span className="block font-semibold text-primary">{r.title}</span>
+                    <span className="text-muted">{r.subtitle}</span>
+                  </Link>
+                ))}
+              </div>
+            )}
           </div>
           <Link href="/" className="text-xs font-semibold text-muted hover:text-primary">
             View Public Website →

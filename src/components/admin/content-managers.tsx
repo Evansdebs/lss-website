@@ -18,9 +18,15 @@ import {
   upsertDownloadAction, upsertEventAction, upsertGalleryItemAction, upsertNewsAction,
   upsertProgrammeAction, upsertStaffAction,
 } from "@/server/actions/admin";
+import {
+  deleteCalendarItemAction, deleteFaqAction, deleteTestimonialAction,
+  toggleCalendarItemAction, toggleFaqAction, toggleTestimonialAction,
+  upsertCalendarItemAction, upsertFaqAction, upsertTestimonialAction,
+} from "@/server/actions/admin-suite";
 
 export type ContentModuleKey =
-  | "news" | "announcements" | "events" | "gallery" | "staff" | "programmes" | "downloads";
+  | "news" | "announcements" | "events" | "gallery" | "staff" | "programmes" | "downloads"
+  | "calendar" | "faqs" | "testimonials";
 
 export type Category = { id: number; name: string; slug: string };
 
@@ -368,6 +374,111 @@ function buildConfig(module: ContentModuleKey, categories: Category[]): Omit<Res
           { label: "Status", render: (r) => <StatusPill on={b(r.is_public)} onText="Public" offText="Hidden" /> },
         ],
         searchText: (r) => `${s(r.title)} ${s(r.category)}`,
+      };
+
+    case "calendar":
+      return {
+        heading: "Academic Calendar",
+        description: "Manage academic terms, reopening/vacation dates, exams, PTA meetings, and holidays.",
+        itemLabel: "Calendar Item",
+        fields: [
+          { name: "title", label: "Title", type: "text", required: true, full: true },
+          {
+            name: "category", label: "Category", type: "select",
+            options: [
+              { value: "term", label: "Term Date" }, { value: "exam", label: "Examination" },
+              { value: "pta", label: "PTA Meeting" }, { value: "holiday", label: "Holiday" }, { value: "activity", label: "School Activity" },
+            ],
+          },
+          { name: "starts_at", label: "Start Date", type: "date", required: true },
+          { name: "ends_at", label: "End Date (optional)", type: "date" },
+          { name: "description", label: "Description", type: "textarea", rows: 3 },
+          { name: "is_published", label: "Show on public calendar", type: "checkbox", full: true },
+        ],
+        emptyForm: { title: "", category: "term", starts_at: "", ends_at: "", description: "", is_published: true },
+        toForm: (r) => ({
+          title: s(r.title), category: s(r.category) || "term", starts_at: s(r.starts_at), ends_at: s(r.ends_at),
+          description: s(r.description), is_published: b(r.is_published),
+        }),
+        onSave: (v, id) =>
+          upsertCalendarItemAction({
+            id, title: s(v.title), category: (s(v.category) || "term") as "term" | "exam" | "pta" | "holiday" | "activity",
+            starts_at: s(v.starts_at), ends_at: s(v.ends_at) || null, description: s(v.description), is_published: b(v.is_published),
+          }),
+        onDelete: deleteCalendarItemAction,
+        toggle: { isOn: (r) => b(r.is_published), onLabel: "Publish", offLabel: "Hide", action: toggleCalendarItemAction },
+        columns: [
+          { label: "Event / Term", render: (r) => <Title sub={s(r.description) || undefined}>{s(r.title)}</Title>, sortValue: (r) => s(r.title).toLowerCase() },
+          { label: "Category", render: (r) => <span className="capitalize text-muted">{s(r.category)}</span> },
+          { label: "Dates", render: (r) => <span className="text-xs text-muted">{s(r.starts_at)}{r.ends_at ? ` → ${s(r.ends_at)}` : ""}</span>, sortValue: (r) => s(r.starts_at) },
+          { label: "Status", render: (r) => <StatusPill on={b(r.is_published)} onText="Published" offText="Hidden" /> },
+        ],
+        searchText: (r) => `${s(r.title)} ${s(r.category)} ${s(r.description)}`,
+      };
+
+    case "faqs":
+      return {
+        heading: "FAQ Management",
+        description: "Create, categorise, reorder, and publish frequently asked questions.",
+        itemLabel: "FAQ",
+        fields: [
+          { name: "question", label: "Question", type: "text", required: true, full: true },
+          { name: "category", label: "Category", type: "text", placeholder: "Admissions, Academics, Fees…" },
+          { name: "sort_order", label: "Sort order", type: "number" },
+          { name: "answer", label: "Answer", type: "textarea", required: true, rows: 5 },
+          { name: "is_published", label: "Show on public website", type: "checkbox", full: true },
+        ],
+        emptyForm: { question: "", category: "General", sort_order: "0", answer: "", is_published: true },
+        toForm: (r) => ({
+          question: s(r.question), category: s(r.category), sort_order: s(r.sort_order ?? 0), answer: s(r.answer), is_published: b(r.is_published),
+        }),
+        onSave: (v, id) =>
+          upsertFaqAction({
+            id, question: s(v.question), answer: s(v.answer), category: s(v.category), sort_order: Number(v.sort_order) || 0, is_published: b(v.is_published),
+          }),
+        onDelete: deleteFaqAction,
+        toggle: { isOn: (r) => b(r.is_published), onLabel: "Publish", offLabel: "Hide", action: toggleFaqAction },
+        columns: [
+          { label: "Question", render: (r) => <Title sub={s(r.answer)}>{s(r.question)}</Title>, sortValue: (r) => s(r.question).toLowerCase() },
+          { label: "Category", render: (r) => <span className="text-muted">{s(r.category)}</span> },
+          { label: "Order", render: (r) => s(r.sort_order), sortValue: (r) => Number(r.sort_order) || 0 },
+          { label: "Status", render: (r) => <StatusPill on={b(r.is_published)} onText="Published" offText="Hidden" /> },
+        ],
+        searchText: (r) => `${s(r.question)} ${s(r.answer)} ${s(r.category)}`,
+      };
+
+    case "testimonials":
+      return {
+        heading: "Testimonials",
+        description: "Manage parent and alumni testimonials, profile photos, and homepage featuring.",
+        itemLabel: "Testimonial",
+        fields: [
+          { name: "author_name", label: "Author Name", type: "text", required: true },
+          { name: "author_role", label: "Role (e.g. Parent, Alumnus)", type: "text", required: true },
+          { name: "sort_order", label: "Sort order", type: "number" },
+          { name: "photo_url", label: "Profile Photo", type: "file", folder: "testimonials" },
+          { name: "quote", label: "Testimonial Quote", type: "textarea", required: true, rows: 4 },
+          { name: "is_featured", label: "Feature on homepage", type: "checkbox" },
+          { name: "is_published", label: "Published", type: "checkbox" },
+        ],
+        emptyForm: { author_name: "", author_role: "Parent", sort_order: "0", photo_url: "", quote: "", is_featured: false, is_published: true },
+        toForm: (r) => ({
+          author_name: s(r.author_name), author_role: s(r.author_role), sort_order: s(r.sort_order ?? 0),
+          photo_url: s(r.photo_url), quote: s(r.quote), is_featured: b(r.is_featured), is_published: b(r.is_published),
+        }),
+        onSave: (v, id) =>
+          upsertTestimonialAction({
+            id, author_name: s(v.author_name), author_role: s(v.author_role), quote: s(v.quote),
+            photo_url: s(v.photo_url), is_featured: b(v.is_featured), is_published: b(v.is_published), sort_order: Number(v.sort_order) || 0,
+          }),
+        onDelete: deleteTestimonialAction,
+        toggle: { isOn: (r) => b(r.is_published), onLabel: "Publish", offLabel: "Hide", action: toggleTestimonialAction },
+        columns: [
+          { label: "Author", render: (r) => <div className="flex items-center gap-3"><Thumb src={r.photo_url} /><Title sub={s(r.author_role)}>{s(r.author_name)}{b(r.is_featured) && " ★"}</Title></div> },
+          { label: "Quote", render: (r) => <p className="max-w-md truncate text-muted">{s(r.quote)}</p> },
+          { label: "Status", render: (r) => <StatusPill on={b(r.is_published)} onText="Published" offText="Hidden" /> },
+        ],
+        searchText: (r) => `${s(r.author_name)} ${s(r.author_role)} ${s(r.quote)}`,
       };
   }
 }
