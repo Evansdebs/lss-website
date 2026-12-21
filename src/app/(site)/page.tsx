@@ -30,19 +30,22 @@ export default async function HomePage() {
     address: { "@type": "PostalAddress", addressCountry: "GH", streetAddress: settings.address },
   };
 
+  const hc = settings.homepage_config ?? {};
+  const show = (k: string) => hc[k] !== false;
+
   return (
     <main id="main">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <Hero />
-      <Welcome settings={settings} />
-      <WhyChooseUs />
-      <Programmes liveProgrammes={programmes} />
-      <Stats stats={settings.stats} />
-      <Facilities />
-      <StudentLife />
-      <LatestNews articles={news} />
-      <UpcomingEvents events={upcoming} />
-      <AdmissionCTA />
+      <Hero config={hc} schoolName={settings.school_name} />
+      {show("show_welcome") && <Welcome settings={settings} />}
+      {show("show_why_choose_us") && <WhyChooseUs />}
+      {show("show_programmes") && <Programmes liveProgrammes={programmes} />}
+      {show("show_stats") && <Stats stats={settings.stats} />}
+      {show("show_facilities") && <Facilities />}
+      {show("show_student_life") && <StudentLife />}
+      {show("show_news") && <LatestNews articles={news} />}
+      {show("show_events") && <UpcomingEvents events={upcoming} />}
+      {show("show_cta") && <AdmissionCTA />}
     </main>
   );
 }

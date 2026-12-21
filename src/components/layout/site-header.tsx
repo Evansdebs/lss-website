@@ -7,6 +7,7 @@ import { ChevronDown, Menu } from "lucide-react";
 import { mainNav, type NavItem } from "@/data/navigation";
 import { cn } from "@/lib/utils";
 import { ButtonLink } from "@/components/ui/button";
+import type { WebsiteSettings } from "@/lib/data/public";
 import { Logo } from "./logo";
 import { MobileMenu } from "./mobile-menu";
 
@@ -16,7 +17,7 @@ function isActive(pathname: string, item: NavItem) {
   return item.children?.some((c) => pathname.startsWith(c.href)) ?? false;
 }
 
-export function SiteHeader() {
+export function SiteHeader({ settings }: { settings?: WebsiteSettings }) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
@@ -49,7 +50,7 @@ export function SiteHeader() {
       )}
     >
       <div className={cn("mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 transition-all duration-500 sm:px-6 lg:px-8", scrolled ? "h-16" : "h-[4.5rem] lg:h-20")}>
-        <Logo />
+        <Logo schoolName={settings?.school_name} tagline={settings?.tagline} logoUrl={settings?.logo_url} />
 
         <nav aria-label="Main" className="hidden xl:block">
           <ul className="flex items-center gap-1">

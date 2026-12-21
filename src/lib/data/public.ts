@@ -39,6 +39,9 @@ export type WebsiteSettings = {
   socials: SchoolSocials;
   stats: SchoolStat[];
   school_info: SchoolInfo;
+  homepage_config: Record<string, unknown>;
+  maintenance_mode: boolean;
+  maintenance_message: string;
 };
 
 export type PublicAnnouncement = {
@@ -134,6 +137,9 @@ const DEFAULT_SETTINGS: WebsiteSettings = {
   socials: {},
   stats: [],
   school_info: {},
+  homepage_config: {},
+  maintenance_mode: false,
+  maintenance_message: "",
 };
 
 export function resolveMediaUrl(pathOrUrl: string | null | undefined): string {
@@ -172,6 +178,9 @@ export async function getWebsiteSettings(): Promise<WebsiteSettings> {
     socials: (data.socials as SchoolSocials) ?? {},
     stats: Array.isArray(data.stats) ? (data.stats as SchoolStat[]) : [],
     school_info: (data.school_info as SchoolInfo) ?? {},
+    homepage_config: (data.homepage_config as Record<string, unknown>) ?? {},
+    maintenance_mode: Boolean(data.maintenance_mode),
+    maintenance_message: data.maintenance_message || "",
   };
 }
 

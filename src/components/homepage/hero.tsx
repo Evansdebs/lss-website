@@ -9,17 +9,20 @@ import { siteConfig } from "@/lib/site-config";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-export function Hero() {
+export function Hero({ config, schoolName }: { config?: Record<string, unknown>; schoolName?: string }) {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], ["0%", "18%"]);
 
-  const words = "Inspiring minds, shaping confident futures.".split(" ");
+  const eyebrow = (config?.hero_eyebrow as string) || `Welcome to ${schoolName || siteConfig.name}`;
+  const headline = (config?.hero_title as string) || "Inspiring minds, shaping confident futures.";
+  const heroImage = (config?.hero_image as string) || IMAGES.hero;
+  const words = headline.split(" ");
 
   return (
     <section ref={ref} className="relative isolate flex min-h-[calc(100svh-7rem)] items-end overflow-hidden bg-primary md:items-center">
       <motion.div style={{ y }} className="absolute inset-0 -z-10">
-        <Image src={IMAGES.hero} alt="Students walking across the school campus" fill priority sizes="100vw" className="animate-slow-zoom object-cover" />
+        <Image src={heroImage} alt="Students walking across the school campus" fill priority sizes="100vw" className="animate-slow-zoom object-cover" />
       </motion.div>
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-primary-900 via-primary-900/70 to-primary-900/20 md:bg-gradient-to-r md:from-primary-900/95 md:via-primary-900/65 md:to-transparent" />
 
@@ -27,7 +30,7 @@ export function Hero() {
         <div className="max-w-2xl">
           <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE }}
             className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-accent backdrop-blur-md">
-            <span className="size-1.5 rounded-full bg-accent" aria-hidden /> Welcome to {siteConfig.name}
+            <span className="size-1.5 rounded-full bg-accent" aria-hidden /> {eyebrow}
           </motion.p>
 
           <h1 className="mt-6 text-white">

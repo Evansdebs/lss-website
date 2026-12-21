@@ -3,6 +3,8 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { getActiveAnnouncements, getWebsiteSettings } from "@/lib/data/public";
 
+export const dynamic = "force-dynamic";
+
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const [announcements, settings] = await Promise.all([
     getActiveAnnouncements(),
@@ -12,7 +14,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   return (
     <>
       <AnnouncementBar items={announcements} />
-      <SiteHeader />
+      <SiteHeader settings={settings} />
       {children}
       <SiteFooter settings={settings} />
     </>
