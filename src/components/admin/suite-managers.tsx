@@ -191,6 +191,12 @@ export function HomepageManager({ initial }: { initial: HomepageConfig }) {
         <div className="md:col-span-2">
           <FileUploadField label="Hero Background Image" value={cfg.hero_image ?? ""} onChange={(v) => setCfg({ ...cfg, hero_image: v })} folder="hero" />
         </div>
+        <div className="md:col-span-2">
+          <FileUploadField label="Welcome Section Image" value={(cfg as Record<string, string>).welcome_image ?? ""} onChange={(v) => setCfg({ ...cfg, welcome_image: v } as HomepageConfig)} folder="hero" />
+        </div>
+        <div className="md:col-span-2">
+          <FileUploadField label="Admissions CTA Background Image" value={(cfg as Record<string, string>).cta_image ?? ""} onChange={(v) => setCfg({ ...cfg, cta_image: v } as HomepageConfig)} folder="hero" />
+        </div>
         <div className="space-y-1.5">
           <label className="block text-sm font-semibold text-primary">Primary CTA Label</label>
           <Input value={cfg.cta_primary_label ?? ""} onChange={(e) => setCfg({ ...cfg, cta_primary_label: e.target.value })} placeholder="Apply Now" className="min-h-11 text-sm" />

@@ -12,8 +12,10 @@ import { siteConfig } from "@/lib/site-config";
 
 const icons = { GraduationCap, Users, Building2, Sprout, ShieldCheck, Trophy };
 
-export function Welcome({ settings }: { settings?: WebsiteSettings }) {
+export function Welcome({ settings, image }: { settings?: WebsiteSettings; image?: string }) {
   const info = settings?.school_info;
+  const hc = (settings?.homepage_config ?? {}) as Record<string, string>;
+  const welcomeImg = image || hc.welcome_image || IMAGES.learning;
   const schoolName = settings?.school_name || siteConfig.name;
   const headteacherName = info?.headteacher_name || "Headteacher";
   const headteacherTitle = info?.headteacher_title || "Headteacher";
@@ -30,7 +32,7 @@ export function Welcome({ settings }: { settings?: WebsiteSettings }) {
       <Container className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
         <Reveal className="relative order-2 lg:order-1">
           <div className="relative aspect-[4/5] overflow-hidden rounded-[var(--radius-media)] sm:aspect-[5/4] lg:aspect-[4/5]">
-            <Image src={IMAGES.learning} alt="Teacher guiding pupils during a lesson" fill sizes="(min-width:1024px) 50vw, 100vw" className="object-cover" />
+            <Image src={welcomeImg} alt="Teacher guiding pupils during a lesson" fill sizes="(min-width:1024px) 50vw, 100vw" className="object-cover" />
           </div>
           <div className="absolute -bottom-6 right-4 w-56 rounded-2xl border border-line bg-white p-4 shadow-[var(--shadow-lift)] sm:right-8 sm:w-64">
             <div className="flex items-center gap-3">
@@ -299,12 +301,12 @@ export function UpcomingEvents({ events = [] }: { events?: PublicEvent[] }) {
   );
 }
 
-export function AdmissionCTA() {
+export function AdmissionCTA({ image }: { image?: string } = {}) {
   return (
     <Section>
       <Container>
         <Reveal className="relative isolate overflow-hidden rounded-[2rem] bg-primary px-6 py-14 sm:px-12 md:py-20 lg:px-20">
-          <Image src={IMAGES.group} alt="" fill sizes="100vw" className="-z-20 object-cover opacity-25" />
+          <Image src={image || IMAGES.group} alt="" fill sizes="100vw" className="-z-20 object-cover opacity-25" />
           <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-primary via-primary/95 to-primary/60" />
           <div aria-hidden className="absolute -right-24 -top-24 -z-10 size-72 rounded-full border-[40px] border-accent/15" />
           <div className="grid items-center gap-10 lg:grid-cols-5">

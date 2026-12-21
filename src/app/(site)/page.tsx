@@ -45,7 +45,7 @@ export default async function HomePage() {
       {show("show_student_life") && <StudentLife />}
       {show("show_news") && <LatestNews articles={news} />}
       {show("show_events") && <UpcomingEvents events={upcoming} />}
-      {show("show_cta") && <AdmissionCTA />}
+      {show("show_cta") && <AdmissionCTA image={hc.cta_image as string | undefined} />}
     </main>
   );
 }
