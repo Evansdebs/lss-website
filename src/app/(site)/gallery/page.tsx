@@ -2,15 +2,18 @@ import type { Metadata } from "next";
 import { PageHero } from "@/components/shared/page-hero";
 import { GalleryBrowser } from "@/components/gallery/gallery-browser";
 import { Container, Section } from "@/components/ui/primitives";
-import { galleryPhotos, galleryVideos } from "@/data/gallery";
 import { IMAGES } from "@/data/home";
+import { getPublishedGallery } from "@/lib/data/public";
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Photo & Video Gallery",
   description: "Explore moments from our campus, classrooms, sports, and student life.",
 };
 
-export default function GalleryPage() {
+export default async function GalleryPage() {
+  const items = await getPublishedGallery();
   return (
     <main id="main">
       <PageHero
@@ -22,7 +25,7 @@ export default function GalleryPage() {
       />
       <Section>
         <Container>
-          <GalleryBrowser photos={galleryPhotos} videos={galleryVideos} />
+          <GalleryBrowser items={items} />
         </Container>
       </Section>
     </main>

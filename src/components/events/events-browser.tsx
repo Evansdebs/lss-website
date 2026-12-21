@@ -4,23 +4,28 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ArrowRight, CalendarDays, ChevronLeft, ChevronRight, Clock, MapPin } from "lucide-react";
 import { addMonths, eachDayOfInterval, endOfMonth, format, getDay, isSameDay, startOfMonth, subMonths } from "date-fns";
-import type { SchoolEvent } from "@/data/news-events";
-import { SampleBadge } from "@/components/ui/primitives";
+import type { PublicEvent } from "@/lib/data/public";
+import { IMAGES } from "@/data/home";
 import { cn } from "@/lib/utils";
 
 type Tab = "upcoming" | "past" | "calendar";
 
-export function EventsBrowser({ events }: { events: SchoolEvent[] }) {
+export function EventsBrowser({ events }: { events: PublicEvent[] }) {
   const [tab, setTab] = useState<Tab>("upcoming");
-  const [month, setMonth] = useState(() => new Date("2027-01-01"));
+  const [month, setMonth] = useState(() => new Date());
 
-  const today = useMemo(() => new Date().toISOString().slice(0, 10), []);
-  const upcoming = useMemo(() => events.filter((e) => e.date >= today).sort((a, b) => a.date.localeCompare(b.date)), [events, today]);
-  const past = useMemo(() => events.filter((e) => e.date < today).sort((a, b) => b.date.localeCompare(a.date)), [events, today]);
+  const nowIso = useMemo(() => new Date().toISOString(), []);
+  const upcoming = useMemo(
+    () => events.filter((e) => e.starts_at >= nowIso).sort((a, b) => a.starts_at.localeCompare(b.starts_at)),
+    [events, nowIso],
+  );
+  const past = useMemo(
+    () => events.filter((e) => e.starts_at < nowIso).sort((a, b) => b.starts_at.localeCompare(a.starts_at)),
+    [events, nowIso],
+  );
 
   const list = tab === "upcoming" ? upcoming : past;
 
-  // Calendar grid
   const days = useMemo(() => {
     const start = startOfMonth(month);
     const end = endOfMonth(month);
@@ -53,7 +58,6 @@ export function EventsBrowser({ events }: { events: SchoolEvent[] }) {
             </button>
           ))}
         </div>
-        <SampleBadge />
       </div>
 
       {tab === "calendar" ? (
@@ -75,7 +79,7 @@ export function EventsBrowser({ events }: { events: SchoolEvent[] }) {
           <div className="mt-1 grid grid-cols-7 gap-1">
             {Array.from({ length: days.offset }).map((_, i) => <div key={`e-${i}`} className="min-h-16 rounded-xl bg-bg/40 sm:min-h-24" />)}
             {days.days.map((day) => {
-              const dayEvents = events.filter((e) => isSameDay(new Date(e.date), day));
+              const dayEvents = events.filter((e) => isSameDay(new Date(e.starts_at), day));
               return (
                 <div key={day.toISOString()} className={cn("min-h-16 rounded-xl border p-1.5 sm:min-h-24 sm:p-2", dayEvents.length ? "border-accent bg-accent-100/40" : "border-line bg-white")}>
                   <span className="text-xs font-semibold text-primary">{format(day, "d")}</span>
@@ -98,11 +102,11 @@ export function EventsBrowser({ events }: { events: SchoolEvent[] }) {
       ) : (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {list.map((e) => {
-            const d = new Date(e.date);
+            const d = new Date(e.starts_at);
             return (
               <article key={e.slug} className="group flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-line bg-white transition-all duration-500 hover:-translate-y-1 hover:shadow-[var(--shadow-lift)]">
                 <Link href={`/events/${e.slug}`} className="relative aspect-[16/10] overflow-hidden">
-                  <Image src={e.image} alt={e.title} fill sizes="(min-width:1024px) 33vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
+                  <Image src={e.cover_image || IMAGES.group} alt={e.title} fill sizes="(min-width:1024px) 33vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
                   <div className="absolute left-4 top-4 rounded-2xl bg-white px-3 py-2 text-center shadow-[var(--shadow-card)]">
                     <span className="block font-[family-name:var(--font-heading)] text-2xl font-extrabold leading-none text-primary">{format(d, "dd")}</span>
                     <span className="text-xs font-semibold uppercase text-accent-600">{format(d, "MMM")}</span>
@@ -111,7 +115,7 @@ export function EventsBrowser({ events }: { events: SchoolEvent[] }) {
                 <div className="flex flex-1 flex-col p-6">
                   <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
                     <span className="inline-flex items-center gap-1"><CalendarDays className="size-3.5" aria-hidden />{format(d, "EEE, d MMM yyyy")}</span>
-                    <span className="inline-flex items-center gap-1"><Clock className="size-3.5" aria-hidden />{e.time}</span>
+                    <span className="inline-flex items-center gap-1"><Clock className="size-3.5" aria-hidden />{format(d, "HH:mm")}</span>
                     <span className="inline-flex items-center gap-1"><MapPin className="size-3.5" aria-hidden />{e.location}</span>
                   </div>
                   <h2 className="mt-3 text-xl">

@@ -1,15 +1,20 @@
 import { AnnouncementBar } from "@/components/layout/announcement-bar";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
-import { sampleAnnouncements } from "@/data/navigation";
+import { getActiveAnnouncements, getWebsiteSettings } from "@/lib/data/public";
 
-export default function SiteLayout({ children }: { children: React.ReactNode }) {
+export default async function SiteLayout({ children }: { children: React.ReactNode }) {
+  const [announcements, settings] = await Promise.all([
+    getActiveAnnouncements(),
+    getWebsiteSettings(),
+  ]);
+
   return (
     <>
-      <AnnouncementBar items={sampleAnnouncements} />
+      <AnnouncementBar items={announcements} />
       <SiteHeader />
       {children}
-      <SiteFooter />
+      <SiteFooter settings={settings} />
     </>
   );
 }

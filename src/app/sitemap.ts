@@ -4,9 +4,12 @@ import { aboutPages } from "@/data/about";
 import { academicPages } from "@/data/academics";
 import { admissionsPages } from "@/data/admissions";
 import { studentLifePages } from "@/data/student-life";
-import { newsArticles, schoolEvents } from "@/data/news-events";
+import { getPublishedEvents, getPublishedNews } from "@/lib/data/public";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const revalidate = 3600;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [newsArticles, schoolEvents] = await Promise.all([getPublishedNews(), getPublishedEvents()]);
   const base = siteConfig.url.replace(/\/$/, "");
   const paths = [
     "",

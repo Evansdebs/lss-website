@@ -2,15 +2,18 @@ import type { Metadata } from "next";
 import { PageHero } from "@/components/shared/page-hero";
 import { EventsBrowser } from "@/components/events/events-browser";
 import { Container, Section } from "@/components/ui/primitives";
-import { schoolEvents } from "@/data/news-events";
 import { IMAGES } from "@/data/home";
+import { getPublishedEvents } from "@/lib/data/public";
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Events",
   description: "Upcoming and past school events, open days, and celebrations.",
 };
 
-export default function EventsPage() {
+export default async function EventsPage() {
+  const events = await getPublishedEvents();
   return (
     <main id="main">
       <PageHero
@@ -22,7 +25,7 @@ export default function EventsPage() {
       />
       <Section>
         <Container>
-          <EventsBrowser events={schoolEvents} />
+          <EventsBrowser events={events} />
         </Container>
       </Section>
     </main>

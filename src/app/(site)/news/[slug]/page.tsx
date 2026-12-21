@@ -4,26 +4,27 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarDays } from "lucide-react";
 import { format } from "date-fns";
-import { newsArticles } from "@/data/news-events";
-import { Badge, Breadcrumbs, Container, SampleBadge, Section } from "@/components/ui/primitives";
+import { Badge, Breadcrumbs, Container, Section } from "@/components/ui/primitives";
 import { ShareButtons } from "@/components/news/share-buttons";
+import { IMAGES } from "@/data/home";
+import { getNewsBySlug, getPublishedNews, resolveMediaUrl } from "@/lib/data/public";
 
-export function generateStaticParams() {
-  return newsArticles.map((a) => ({ slug: a.slug }));
-}
+export const revalidate = 60;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const article = newsArticles.find((a) => a.slug === slug);
+  const article = await getNewsBySlug(slug);
   return article ? { title: article.title, description: article.excerpt } : {};
 }
 
 export default async function NewsArticlePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const article = newsArticles.find((a) => a.slug === slug);
+  const article = await getNewsBySlug(slug);
   if (!article) notFound();
 
-  const related = newsArticles.filter((a) => a.slug !== article.slug).slice(0, 3);
+  const related = (await getPublishedNews(4)).filter((a) => a.slug !== article.slug).slice(0, 3);
+  const paragraphs = article.body.split(/\r?\n\s*\r?\n/).map((p) => p.trim()).filter(Boolean);
+  const cover = resolveMediaUrl(article.cover_image);
 
   return (
     <main id="main">
@@ -31,12 +32,11 @@ export default async function NewsArticlePage({ params }: { params: Promise<{ sl
         <Container className="max-w-4xl">
           <Breadcrumbs light items={[{ label: "Home", href: "/" }, { label: "News", href: "/news" }, { label: article.title }]} />
           <div className="mt-6 flex flex-wrap items-center gap-3 text-sm text-white/75">
-            <Badge tone="gold">{article.category}</Badge>
+            {article.category_name && <Badge tone="gold">{article.category_name}</Badge>}
             <span className="inline-flex items-center gap-1.5">
               <CalendarDays className="size-4" aria-hidden />
-              <time dateTime={article.date}>{format(new Date(article.date), "d MMMM yyyy")}</time>
+              <time dateTime={article.published_at}>{format(new Date(article.published_at), "d MMMM yyyy")}</time>
             </span>
-            <SampleBadge />
           </div>
           <h1 className="mt-4 text-3xl text-white md:text-5xl">{article.title}</h1>
         </Container>
@@ -44,12 +44,14 @@ export default async function NewsArticlePage({ params }: { params: Promise<{ sl
 
       <Section className="bg-white">
         <Container className="max-w-4xl">
-          <div className="relative aspect-[16/9] overflow-hidden rounded-[var(--radius-media)] shadow-[var(--shadow-card)]">
-            <Image src={article.image} alt={article.title} fill priority sizes="(min-width:1024px) 896px, 100vw" className="object-cover" />
-          </div>
+          {cover && (
+            <div className="relative aspect-[16/9] overflow-hidden rounded-[var(--radius-media)] shadow-[var(--shadow-card)]">
+              <Image src={cover} alt={article.title} fill priority unoptimized sizes="(min-width:1024px) 896px, 100vw" className="object-cover" />
+            </div>
+          )}
 
-          <div className="mt-10 space-y-5 text-lg leading-relaxed text-ink">
-            {article.body.map((p, i) => <p key={i}>{p}</p>)}
+          <div className="mt-10 space-y-5 whitespace-pre-line text-lg leading-relaxed text-ink">
+            {paragraphs.length > 0 ? paragraphs.map((p, i) => <p key={i}>{p}</p>) : <p>{article.excerpt}</p>}
           </div>
 
           <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-line pt-6 sm:flex-row sm:items-center">
@@ -69,10 +71,10 @@ export default async function NewsArticlePage({ params }: { params: Promise<{ sl
               {related.map((r) => (
                 <Link key={r.slug} href={`/news/${r.slug}`} className="group overflow-hidden rounded-[var(--radius-card)] border border-line bg-white transition hover:-translate-y-1 hover:shadow-[var(--shadow-lift)]">
                   <div className="relative aspect-[16/10] overflow-hidden">
-                    <Image src={r.image} alt={r.title} fill sizes="(min-width:768px) 33vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
+                    <Image src={resolveMediaUrl(r.cover_image) || IMAGES.science} alt={r.title} fill unoptimized sizes="(min-width:768px) 33vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
                   </div>
                   <div className="p-5">
-                    <Badge tone="gold">{r.category}</Badge>
+                    {r.category_name && <Badge tone="gold">{r.category_name}</Badge>}
                     <h3 className="mt-2 text-lg group-hover:text-accent-600">{r.title}</h3>
                   </div>
                 </Link>

@@ -1,4 +1,4 @@
-/**
+﻿/**
  * SAMPLE homepage content. Stock photos from Unsplash (see public/images/CREDITS.md).
  * Replace with official school content and photography. News/events move to Supabase in Phase 9.
  */
@@ -35,19 +35,11 @@ export const features = [
 ] as const;
 
 export const programmes = [
-  { title: "Creche & Nursery", ages: "Ages 1–3", href: "/academics/creche-nursery", image: IMAGES.kids, text: "A warm, playful start to learning." },
-  { title: "Kindergarten", ages: "Ages 4–5", href: "/academics/kindergarten", image: IMAGES.kidsClass, text: "Curiosity, creativity and early literacy." },
-  { title: "Primary School", ages: "Basic 1–6", href: "/academics/primary", image: IMAGES.primary, text: "Strong foundations across every subject." },
-  { title: "Junior High School", ages: "JHS 1–3", href: "/academics/junior-high", image: IMAGES.studying, text: "Preparing confidently for the BECE." },
-  { title: "Senior High School", ages: "SHS 1–3", href: "/academics/senior-high", image: IMAGES.lecture, text: "Readiness for WASSCE and beyond." },
-];
-
-/** SAMPLE statistics — replace with verified school figures. */
-export const stats = [
-  { value: 1200, suffix: "+", label: "Students" },
-  { value: 85, suffix: "", label: "Teachers & Staff" },
-  { value: 25, suffix: "+", label: "Years of Excellence" },
-  { value: 5, suffix: "", label: "Academic Levels" },
+  { title: "Creche & Nursery", ages: "Ages 1â€“3", href: "/academics/creche-nursery", image: IMAGES.kids, text: "A warm, playful start to learning." },
+  { title: "Kindergarten", ages: "Ages 4â€“5", href: "/academics/kindergarten", image: IMAGES.kidsClass, text: "Curiosity, creativity and early literacy." },
+  { title: "Primary School", ages: "Basic 1â€“6", href: "/academics/primary", image: IMAGES.primary, text: "Strong foundations across every subject." },
+  { title: "Junior High School", ages: "JHS 1â€“3", href: "/academics/junior-high", image: IMAGES.studying, text: "Preparing confidently for the BECE." },
+  { title: "Senior High School", ages: "SHS 1â€“3", href: "/academics/senior-high", image: IMAGES.lecture, text: "Readiness for WASSCE and beyond." },
 ];
 
 export const facilities = [
@@ -66,23 +58,4 @@ export const studentLife = [
   { title: "Celebrations", image: IMAGES.students, href: "/student-life" },
   { title: "Educational Trips", image: IMAGES.learning, href: "/student-life/trips" },
   { title: "Student Leadership", image: IMAGES.student, href: "/student-life/leadership" },
-];
-
-export const sampleNews = [
-  { slug: "sample-science-fair", title: "Students showcase innovation at annual science fair", category: "Academics", date: "2026-11-28", image: IMAGES.science, excerpt: "Sample article: learners presented creative projects exploring renewable energy, health and technology." },
-  { slug: "sample-inter-house-sports", title: "Inter-house sports festival brings the school together", category: "Sports", date: "2026-11-14", image: IMAGES.sports, excerpt: "Sample article: a day of teamwork, school spirit and friendly competition across all houses." },
-  { slug: "sample-library-reading-week", title: "Reading week inspires a love of books", category: "Community", date: "2026-10-30", image: IMAGES.library, excerpt: "Sample article: storytelling sessions, book swaps and author talks for every class." },
-];
-
-export const sampleEvents = [
-  { slug: "sample-speech-day", title: "Speech & Prize-Giving Day", date: "2027-01-23", location: "School Assembly Hall", image: IMAGES.group, text: "Sample event: celebrating student achievement across the year." },
-  { slug: "sample-open-day", title: "Admissions Open Day", date: "2027-02-06", location: "Main Campus", image: IMAGES.classroom, text: "Sample event: tour the campus and meet our teachers." },
-  { slug: "sample-cultural-day", title: "Cultural Heritage Day", date: "2027-03-05", location: "School Grounds", image: IMAGES.friends, text: "Sample event: music, dance and food celebrating Ghana's heritage." },
-];
-
-/** SAMPLE testimonials — replace with real, consented testimonials. */
-export const testimonials = [
-  { quote: "The teachers genuinely care about each child. Our daughter has grown in confidence and loves going to school every day.", name: "Parent (sample)", role: "Parent of a Primary pupil" },
-  { quote: "I was encouraged to lead, to ask questions and to try new things. The school prepared me well for the next stage.", name: "Alumnus (sample)", role: "Former student" },
-  { quote: "A safe, well-organised school with strong communication between teachers and parents. We are very pleased.", name: "Parent (sample)", role: "Parent of a JHS student" },
 ];

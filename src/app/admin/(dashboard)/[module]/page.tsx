@@ -1,143 +1,137 @@
 import { notFound, redirect } from "next/navigation";
 import { getAdminSession, type AdminRole } from "@/lib/auth/session";
-import { ModuleCrud, type ModuleRow } from "@/components/admin/module-crud";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getWebsiteSettings } from "@/lib/data/public";
+import { ContentModule, type Category, type ContentModuleKey } from "@/components/admin/content-managers";
+import { EnquiriesManager, type AdminEnquiryRow } from "@/components/admin/enquiries-manager";
+import { UsersManager, type ActivityLogRow, type AdminUserRow } from "@/components/admin/users-manager";
+import { SchoolInfoManager } from "@/components/admin/school-info-manager";
+import { SettingsManager } from "@/components/admin/settings-manager";
+import type { Row } from "@/components/admin/resource-manager";
 
-type ModuleConfig = {
-  heading: string;
-  description: string;
-  itemLabel: string;
-  roles: AdminRole[];
-  rows: ModuleRow[];
+export const dynamic = "force-dynamic";
+
+const MODULE_ROLES: Record<string, AdminRole[]> = {
+  news: ["super_admin", "admin", "editor"],
+  announcements: ["super_admin", "admin", "editor"],
+  events: ["super_admin", "admin", "editor"],
+  gallery: ["super_admin", "admin", "editor"],
+  downloads: ["super_admin", "admin", "editor"],
+  "school-info": ["super_admin", "admin"],
+  staff: ["super_admin", "admin"],
+  programmes: ["super_admin", "admin"],
+  enquiries: ["super_admin", "admin"],
+  users: ["super_admin"],
+  settings: ["super_admin"],
 };
 
-const MODULES: Record<string, ModuleConfig> = {
-  news: {
-    heading: "Manage News",
-    description: "Create, edit, publish, and archive school news articles.",
-    itemLabel: "Article",
-    roles: ["super_admin", "admin", "editor"],
-    rows: [
-      { id: "1", title: "Students showcase innovation at annual science fair", meta: "Academics • 2026-11-28", status: "Published" },
-      { id: "2", title: "Inter-house sports festival brings the school together", meta: "Sports • 2026-11-14", status: "Published" },
-    ],
-  },
-  announcements: {
-    heading: "Manage Announcements",
-    description: "Control the rotating announcement bar at the top of the website.",
-    itemLabel: "Announcement",
-    roles: ["super_admin", "admin", "editor"],
-    rows: [
-      { id: "1", title: "Admissions for the next academic year are now open", meta: "Links to /admissions", status: "Active" },
-      { id: "2", title: "Upcoming: Speech & Prize-Giving Day", meta: "Links to /events", status: "Active" },
-    ],
-  },
-  events: {
-    heading: "Manage Events",
-    description: "Schedule upcoming school events, open days, and celebrations.",
-    itemLabel: "Event",
-    roles: ["super_admin", "admin", "editor"],
-    rows: [
-      { id: "1", title: "Speech & Prize-Giving Day", meta: "2027-01-23 • School Assembly Hall", status: "Upcoming" },
-      { id: "2", title: "Admissions Open Day", meta: "2027-02-06 • Main Campus", status: "Upcoming" },
-    ],
-  },
-  gallery: {
-    heading: "Manage Gallery",
-    description: "Upload and organise campus photographs and video highlights.",
-    itemLabel: "Media Item",
-    roles: ["super_admin", "admin", "editor"],
-    rows: [
-      { id: "1", title: "Main campus grounds (sample)", meta: "Photo • Campus", status: "Published" },
-      { id: "2", title: "Hands-on discovery in the science lab (sample)", meta: "Photo • Academics", status: "Published" },
-    ],
-  },
-  "school-info": {
-    heading: "Manage School Information",
-    description: "Update history, mission, vision, core values, and official statistics.",
-    itemLabel: "Section",
-    roles: ["super_admin", "admin"],
-    rows: [
-      { id: "1", title: "Mission & Vision Statements", meta: "About Us", status: "Sample" },
-      { id: "2", title: "School Statistics Counters", meta: "Homepage", status: "Sample" },
-    ],
-  },
-  staff: {
-    heading: "Manage Staff Profiles",
-    description: "Publish leadership and teaching staff profiles (with staff consent).",
-    itemLabel: "Staff Profile",
-    roles: ["super_admin", "admin"],
-    rows: [
-      { id: "1", title: "Headteacher (Name to be confirmed)", meta: "Leadership", status: "Draft" },
-      { id: "2", title: "Deputy Headteacher — Academics", meta: "Leadership", status: "Draft" },
-    ],
-  },
-  programmes: {
-    heading: "Manage Academic Programmes",
-    description: "Manage educational levels, subjects, and learning objectives.",
-    itemLabel: "Programme",
-    roles: ["super_admin", "admin"],
-    rows: [
-      { id: "1", title: "Creche & Nursery", meta: "Ages 1–3", status: "Published" },
-      { id: "2", title: "Primary School", meta: "Basic 1–6", status: "Published" },
-      { id: "3", title: "Junior High School", meta: "JHS 1–3", status: "Published" },
-    ],
-  },
-  downloads: {
-    heading: "Manage Downloads",
-    description: "Upload prospectuses, academic calendars, and fee schedules.",
-    itemLabel: "Document",
-    roles: ["super_admin", "admin", "editor"],
-    rows: [
-      { id: "1", title: "Academic Calendar PDF (placeholder)", meta: "Academics", status: "Draft" },
-      { id: "2", title: "Admissions Prospectus (placeholder)", meta: "Admissions", status: "Draft" },
-    ],
-  },
-  enquiries: {
-    heading: "Manage Contact Enquiries",
-    description: "Read and follow up on messages submitted through the Contact page.",
-    itemLabel: "Enquiry",
-    roles: ["super_admin", "admin"],
-    rows: [
-      { id: "1", title: "Sample Enquiry: Campus tour request", meta: "parent@example.com", status: "Unread" },
-    ],
-  },
-  users: {
-    heading: "User Management",
-    description: "Assign Super Administrator, Administrator, and Editor roles.",
-    itemLabel: "Admin User",
-    roles: ["super_admin"],
-    rows: [
-      { id: "1", title: "Demo Super Admin", meta: "admin@example.com • super_admin", status: "Active" },
-    ],
-  },
-  settings: {
-    heading: "Website Settings",
-    description: "Configure school name, contact details, WhatsApp number, and map embed.",
-    itemLabel: "Setting",
-    roles: ["super_admin"],
-    rows: [
-      { id: "1", title: "School Name & Tagline", meta: "Sample School", status: "Configured" },
-      { id: "2", title: "Official Contact & WhatsApp", meta: "+233 XX XXX XXXX", status: "Sample" },
-    ],
-  },
+const CONTENT_TABLES: Record<ContentModuleKey, { table: string; orderBy: string; ascending?: boolean }> = {
+  news: { table: "news", orderBy: "created_at", ascending: false },
+  announcements: { table: "announcements", orderBy: "priority", ascending: false },
+  events: { table: "events", orderBy: "starts_at", ascending: true },
+  gallery: { table: "gallery_items", orderBy: "sort_order", ascending: true },
+  staff: { table: "staff", orderBy: "sort_order", ascending: true },
+  programmes: { table: "academic_programmes", orderBy: "sort_order", ascending: true },
+  downloads: { table: "downloads", orderBy: "created_at", ascending: false },
 };
 
 export default async function AdminModulePage({ params }: { params: Promise<{ module: string }> }) {
   const { module } = await params;
-  const cfg = MODULES[module];
-  if (!cfg) notFound();
+  const allowedRoles = MODULE_ROLES[module];
+  if (!allowedRoles) notFound();
 
   const session = await getAdminSession();
-  if (!session || !cfg.roles.includes(session.role)) {
+  if (!session || !allowedRoles.includes(session.role)) {
     redirect("/admin");
   }
 
-  return (
-    <ModuleCrud
-      heading={cfg.heading}
-      description={cfg.description}
-      itemLabel={cfg.itemLabel}
-      initialRows={cfg.rows}
-    />
-  );
+  const supabase = await createSupabaseServerClient();
+
+  if (module in CONTENT_TABLES) {
+    const key = module as ContentModuleKey;
+    const { table, orderBy, ascending } = CONTENT_TABLES[key];
+    let rows: Row[] = [];
+    let categories: Category[] = [];
+
+    if (supabase) {
+      const [rowsRes, catsRes] = await Promise.all([
+        supabase.from(table).select("*").order(orderBy, { ascending: Boolean(ascending) }),
+        key === "news"
+          ? supabase.from("news_categories").select("id, name, slug").order("name", { ascending: true })
+          : Promise.resolve({ data: null }),
+      ]);
+      rows = (rowsRes.data as Row[] | null) ?? [];
+      categories = (catsRes.data as Category[] | null) ?? [];
+    }
+
+    return <ContentModule module={key} rows={rows} categories={categories} />;
+  }
+
+  if (module === "enquiries") {
+    let rows: AdminEnquiryRow[] = [];
+    if (supabase) {
+      const { data } = await supabase
+        .from("contact_messages")
+        .select("*")
+        .order("created_at", { ascending: false });
+      rows = (data as AdminEnquiryRow[] | null) ?? [];
+    }
+    return <EnquiriesManager initialRows={rows} />;
+  }
+
+  if (module === "users") {
+    let users: AdminUserRow[] = [];
+    let activity: ActivityLogRow[] = [];
+    if (supabase) {
+      const [usersRes, actRes] = await Promise.all([
+        supabase
+          .from("profiles")
+          .select("id, full_name, email, is_active, created_at, roles(name)")
+          .order("created_at", { ascending: true }),
+        supabase
+          .from("activity_log")
+          .select("id, action, entity, created_at, profiles(full_name)")
+          .order("created_at", { ascending: false })
+          .limit(30),
+      ]);
+      if (usersRes.data) {
+        users = usersRes.data.map((u) => {
+          const r = Array.isArray(u.roles) ? u.roles[0] : u.roles;
+          return {
+            id: u.id,
+            full_name: u.full_name,
+            email: u.email,
+            role_name: (r?.name as AdminRole | undefined) ?? "editor",
+            is_active: u.is_active,
+            created_at: u.created_at,
+          };
+        });
+      }
+      if (actRes.data) {
+        activity = actRes.data.map((a) => {
+          const p = Array.isArray(a.profiles) ? a.profiles[0] : a.profiles;
+          return {
+            id: a.id,
+            action: a.action,
+            entity: a.entity,
+            created_at: a.created_at,
+            actor_name: p?.full_name ?? "System",
+          };
+        });
+      }
+    }
+    return <UsersManager initialUsers={users} activityLog={activity} currentUserId={session.id} />;
+  }
+
+  if (module === "school-info") {
+    const settings = await getWebsiteSettings();
+    return <SchoolInfoManager initialInfo={settings.school_info} />;
+  }
+
+  if (module === "settings") {
+    const settings = await getWebsiteSettings();
+    return <SettingsManager initialSettings={settings} />;
+  }
+
+  notFound();
 }

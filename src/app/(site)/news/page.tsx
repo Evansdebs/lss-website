@@ -2,15 +2,18 @@ import type { Metadata } from "next";
 import { PageHero } from "@/components/shared/page-hero";
 import { NewsBrowser } from "@/components/news/news-browser";
 import { Container, Section } from "@/components/ui/primitives";
-import { newsArticles } from "@/data/news-events";
 import { IMAGES } from "@/data/home";
+import { getNewsCategories, getPublishedNews } from "@/lib/data/public";
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Latest News",
   description: "News, stories, and announcements from our school community.",
 };
 
-export default function NewsPage() {
+export default async function NewsPage() {
+  const [articles, categories] = await Promise.all([getPublishedNews(), getNewsCategories()]);
   return (
     <main id="main">
       <PageHero
@@ -22,7 +25,7 @@ export default function NewsPage() {
       />
       <Section>
         <Container>
-          <NewsBrowser articles={newsArticles} />
+          <NewsBrowser articles={articles} categories={categories} />
         </Container>
       </Section>
     </main>

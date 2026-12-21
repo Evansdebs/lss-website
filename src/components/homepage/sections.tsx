@@ -5,13 +5,26 @@ import { format } from "date-fns";
 import { Reveal, Stagger, StaggerItem } from "@/components/animations/reveal";
 import { CountUp } from "@/components/animations/count-up";
 import { ButtonLink } from "@/components/ui/button";
-import { Badge, Container, Eyebrow, SampleBadge, Section, SectionHeading } from "@/components/ui/primitives";
-import { IMAGES, facilities, features, programmes, sampleEvents, sampleNews, stats, studentLife } from "@/data/home";
+import { Badge, Container, Eyebrow, Section, SectionHeading } from "@/components/ui/primitives";
+import { IMAGES, facilities, features, programmes as fallbackProgrammes, studentLife } from "@/data/home";
+import type { PublicEvent, PublicNewsArticle, PublicProgramme, SchoolStat, WebsiteSettings } from "@/lib/data/public";
 import { siteConfig } from "@/lib/site-config";
 
 const icons = { GraduationCap, Users, Building2, Sprout, ShieldCheck, Trophy };
 
-export function Welcome() {
+export function Welcome({ settings }: { settings?: WebsiteSettings }) {
+  const info = settings?.school_info;
+  const schoolName = settings?.school_name || siteConfig.name;
+  const headteacherName = info?.headteacher_name || "Headteacher";
+  const headteacherTitle = info?.headteacher_title || "Headteacher";
+  const headteacherPhoto = info?.headteacher_photo || IMAGES.student;
+  const headteacherMessage =
+    info?.headteacher_message ||
+    "Education is not only about knowledge — it is about character, curiosity and the courage to make a difference.";
+  const history =
+    info?.history ||
+    "Our school provides a nurturing environment in which learners build strong academic foundations, discover their talents and grow into responsible citizens.";
+
   return (
     <Section className="bg-white">
       <Container className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
@@ -22,11 +35,11 @@ export function Welcome() {
           <div className="absolute -bottom-6 right-4 w-56 rounded-2xl border border-line bg-white p-4 shadow-[var(--shadow-lift)] sm:right-8 sm:w-64">
             <div className="flex items-center gap-3">
               <div className="relative size-14 shrink-0 overflow-hidden rounded-full ring-2 ring-accent">
-                <Image src={IMAGES.student} alt="Headteacher portrait placeholder" fill sizes="56px" className="object-cover" />
+                <Image src={headteacherPhoto} alt={headteacherName} fill sizes="56px" className="object-cover" />
               </div>
               <div>
-                <p className="font-[family-name:var(--font-heading)] font-bold text-primary">Headteacher Name</p>
-                <p className="text-xs text-muted">Headteacher <SampleBadge className="ml-1" /></p>
+                <p className="font-[family-name:var(--font-heading)] font-bold text-primary">{headteacherName}</p>
+                <p className="text-xs text-muted">{headteacherTitle}</p>
               </div>
             </div>
           </div>
@@ -34,17 +47,13 @@ export function Welcome() {
         </Reveal>
 
         <Reveal className="order-1 lg:order-2" delay={0.1}>
-          <Eyebrow>Welcome to {siteConfig.name}</Eyebrow>
+          <Eyebrow>Welcome to {schoolName}</Eyebrow>
           <h2 className="mt-4">A place where every child is known, valued and inspired</h2>
-          <p className="mt-6 text-lg text-muted">
-            Sample introduction: our school provides a nurturing environment in which learners build strong academic foundations, discover their talents and grow into responsible citizens.
-          </p>
-          <p className="mt-4 text-muted">
-            Sample history: founded with a vision to provide quality, values-based education, the school has grown into a vibrant community of learners, educators and families.
-          </p>
+          <p className="mt-6 text-lg text-muted">{history}</p>
+          {info?.mission && <p className="mt-4 text-muted">{info.mission}</p>}
           <blockquote className="mt-8 border-l-4 border-accent pl-5 italic text-ink">
-            “Education is not only about knowledge — it is about character, curiosity and the courage to make a difference.”
-            <footer className="mt-2 text-sm not-italic text-muted">— Headteacher (sample message)</footer>
+            “{headteacherMessage}”
+            <footer className="mt-2 text-sm not-italic text-muted">— {headteacherName}</footer>
           </blockquote>
           <ButtonLink href="/about" variant="primary" className="mt-8">Read More <ArrowRight className="size-4" /></ButtonLink>
         </Reveal>
@@ -81,7 +90,18 @@ export function WhyChooseUs() {
   );
 }
 
-export function Programmes() {
+export function Programmes({ liveProgrammes }: { liveProgrammes?: PublicProgramme[] }) {
+  const hasLive = liveProgrammes && liveProgrammes.length > 0;
+  const items = hasLive
+    ? liveProgrammes.map((p, idx) => ({
+        title: p.level_name,
+        ages: p.age_range ?? "All learners",
+        text: p.overview,
+        href: `/academics/${p.slug}`,
+        image: fallbackProgrammes[idx % fallbackProgrammes.length].image,
+      }))
+    : fallbackProgrammes;
+
   return (
     <Section className="bg-white">
       <Container>
@@ -90,7 +110,7 @@ export function Programmes() {
           <Reveal delay={0.1}><ButtonLink href="/academics" variant="outline">All programmes <ArrowRight className="size-4" /></ButtonLink></Reveal>
         </div>
         <Stagger className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-6">
-          {programmes.map((p, i) => (
+          {items.map((p, i) => (
             <StaggerItem key={p.title} className={i < 2 ? "lg:col-span-3" : "lg:col-span-2"}>
               <Link href={p.href} className="group relative block aspect-[4/5] overflow-hidden rounded-[var(--radius-media)] sm:aspect-[4/5] lg:aspect-auto lg:h-[26rem]">
                 <Image src={p.image} alt={`${p.title} learners`} fill sizes="(min-width:1024px) 40vw, (min-width:640px) 50vw, 100vw" className="object-cover transition-transform duration-700 ease-[var(--ease-premium)] group-hover:scale-105" />
@@ -98,7 +118,7 @@ export function Programmes() {
                 <div className="absolute inset-x-0 bottom-0 p-6">
                   <Badge tone="gold">{p.ages}</Badge>
                   <h3 className="mt-3 text-2xl text-white">{p.title}</h3>
-                  <p className="mt-1 text-white/75">{p.text}</p>
+                  <p className="mt-1 line-clamp-2 text-white/75">{p.text}</p>
                 </div>
                 <span className="absolute right-5 top-5 grid size-11 place-items-center rounded-full bg-white/15 text-white backdrop-blur-md transition-all duration-500 group-hover:rotate-45 group-hover:bg-accent group-hover:text-primary">
                   <ArrowUpRight className="size-5" aria-hidden />
@@ -112,17 +132,17 @@ export function Programmes() {
   );
 }
 
-export function Stats() {
+export function Stats({ stats }: { stats?: SchoolStat[] }) {
+  if (!stats || stats.length === 0) return null;
   return (
     <section className="relative overflow-hidden bg-primary py-16 md:py-20">
       <div aria-hidden className="absolute inset-0 opacity-[0.07] [background-image:radial-gradient(circle_at_1px_1px,white_1px,transparent_0)] [background-size:28px_28px]" />
       <Container className="relative">
-        <p className="mb-8 text-center"><SampleBadge /> <span className="ml-2 text-sm text-white/60">Figures shown are placeholders until official statistics are supplied.</span></p>
         <dl className="grid grid-cols-2 gap-y-10 lg:grid-cols-4">
           {stats.map((s, i) => (
             <Reveal key={s.label} delay={i * 0.08} className="flex flex-col text-center lg:border-l lg:border-white/10 lg:first:border-0">
               <dt className="order-2 mt-2 text-sm font-medium uppercase tracking-[0.14em] text-white/70">{s.label}</dt>
-              <dd className="font-[family-name:var(--font-heading)] text-4xl font-extrabold text-accent sm:text-5xl lg:text-6xl"><CountUp to={s.value} suffix={s.suffix} /></dd>
+              <dd className="font-[family-name:var(--font-heading)] text-4xl font-extrabold text-accent sm:text-5xl lg:text-6xl"><CountUp to={s.value} suffix={s.suffix ?? ""} /></dd>
             </Reveal>
           ))}
         </dl>
@@ -182,8 +202,9 @@ export function StudentLife() {
   );
 }
 
-export function LatestNews() {
-  const [lead, ...rest] = sampleNews;
+export function LatestNews({ articles = [] }: { articles?: PublicNewsArticle[] }) {
+  if (articles.length === 0) return null;
+  const [lead, ...rest] = articles;
   return (
     <Section>
       <Container>
@@ -195,10 +216,10 @@ export function LatestNews() {
           <Reveal>
             <Link href={`/news/${lead.slug}`} className="group block h-full overflow-hidden rounded-[var(--radius-media)] border border-line bg-white transition-shadow hover:shadow-[var(--shadow-lift)]">
               <div className="relative aspect-[16/10] overflow-hidden">
-                <Image src={lead.image} alt="" fill sizes="(min-width:1024px) 50vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
+                <Image src={lead.cover_image || IMAGES.science} alt={lead.title} fill sizes="(min-width:1024px) 50vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
               </div>
               <div className="p-6 md:p-8">
-                <NewsMeta category={lead.category} date={lead.date} />
+                <NewsMeta category={lead.category_name} date={lead.published_at} />
                 <h3 className="mt-3 text-2xl transition-colors group-hover:text-accent-600">{lead.title}</h3>
                 <p className="mt-3 text-muted">{lead.excerpt}</p>
               </div>
@@ -209,10 +230,10 @@ export function LatestNews() {
               <Reveal key={n.slug} delay={0.1 * (i + 1)}>
                 <Link href={`/news/${n.slug}`} className="group grid h-full overflow-hidden rounded-[var(--radius-card)] border border-line bg-white transition-shadow hover:shadow-[var(--shadow-lift)] sm:grid-cols-5">
                   <div className="relative aspect-[16/10] overflow-hidden sm:col-span-2 sm:aspect-auto">
-                    <Image src={n.image} alt="" fill sizes="(min-width:640px) 20vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
+                    <Image src={n.cover_image || IMAGES.classroom} alt={n.title} fill sizes="(min-width:640px) 20vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
                   </div>
                   <div className="p-6 sm:col-span-3">
-                    <NewsMeta category={n.category} date={n.date} />
+                    <NewsMeta category={n.category_name} date={n.published_at} />
                     <h3 className="mt-3 text-lg transition-colors group-hover:text-accent-600">{n.title}</h3>
                     <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary">Read more <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" /></span>
                   </div>
@@ -231,12 +252,12 @@ function NewsMeta({ category, date }: { category: string; date: string }) {
     <div className="flex flex-wrap items-center gap-3 text-sm text-muted">
       <Badge tone="gold">{category}</Badge>
       <time dateTime={date}>{format(new Date(date), "d MMMM yyyy")}</time>
-      <SampleBadge />
     </div>
   );
 }
 
-export function UpcomingEvents() {
+export function UpcomingEvents({ events = [] }: { events?: PublicEvent[] }) {
+  if (events.length === 0) return null;
   return (
     <Section className="bg-white">
       <Container>
@@ -245,13 +266,13 @@ export function UpcomingEvents() {
           <Reveal delay={0.1}><ButtonLink href="/events" variant="outline">All events <ArrowRight className="size-4" /></ButtonLink></Reveal>
         </div>
         <Stagger className="mt-12 grid gap-6 md:grid-cols-3">
-          {sampleEvents.map((e) => {
-            const d = new Date(e.date);
+          {events.map((e) => {
+            const d = new Date(e.starts_at);
             return (
               <StaggerItem key={e.slug}>
                 <article className="group h-full overflow-hidden rounded-[var(--radius-card)] border border-line bg-bg transition-all duration-500 hover:-translate-y-1 hover:bg-white hover:shadow-[var(--shadow-lift)]">
                   <div className="relative aspect-[16/10] overflow-hidden">
-                    <Image src={e.image} alt="" fill sizes="(min-width:768px) 33vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
+                    <Image src={e.cover_image || IMAGES.group} alt={e.title} fill sizes="(min-width:768px) 33vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
                     <div className="absolute left-4 top-4 rounded-2xl bg-white px-3 py-2 text-center shadow-[var(--shadow-card)]">
                       <span className="block font-[family-name:var(--font-heading)] text-2xl font-extrabold leading-none text-primary">{format(d, "dd")}</span>
                       <span className="text-xs font-semibold uppercase text-accent-600">{format(d, "MMM")}</span>
@@ -259,11 +280,11 @@ export function UpcomingEvents() {
                   </div>
                   <div className="p-6">
                     <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
-                      <span className="inline-flex items-center gap-1.5"><CalendarDays className="size-4" aria-hidden /><time dateTime={e.date}>{format(d, "EEE, d MMM yyyy")}</time></span>
+                      <span className="inline-flex items-center gap-1.5"><CalendarDays className="size-4" aria-hidden /><time dateTime={e.starts_at}>{format(d, "EEE, d MMM yyyy")}</time></span>
                       <span className="inline-flex items-center gap-1.5"><MapPin className="size-4" aria-hidden />{e.location}</span>
                     </div>
                     <h3 className="mt-3 text-xl">{e.title}</h3>
-                    <p className="mt-2 text-muted">{e.text}</p>
+                    <p className="mt-2 text-muted">{e.summary}</p>
                     <Link href={`/events/${e.slug}`} className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-primary after:absolute after:inset-0 hover:text-accent-600">
                       Read more<span className="sr-only"> about {e.title}</span> <ArrowRight className="size-3.5" />
                     </Link>
@@ -307,4 +328,3 @@ export function AdmissionCTA() {
     </Section>
   );
 }
-
