@@ -27,7 +27,6 @@ export const mainNav: NavItem[] = [
       { label: "Kindergarten", href: "/academics/kindergarten", description: "Learning through play" },
       { label: "Primary School", href: "/academics/primary", description: "Building strong foundations" },
       { label: "Junior High School", href: "/academics/junior-high", description: "Preparing for BECE and beyond" },
-      { label: "Senior High School", href: "/academics/senior-high", description: "Preparing for WASSCE and beyond" },
       { label: "Academic Calendar", href: "/academics/calendar", description: "Terms, holidays and key dates" },
       { label: "Examination & Assessment", href: "/academics/assessment", description: "How we measure progress" },
       { label: "Teaching & Learning", href: "/academics/teaching-learning", description: "Our classroom philosophy" },
@@ -84,7 +83,6 @@ export const footerLinks = {
     { label: "Kindergarten", href: "/academics/kindergarten" },
     { label: "Primary School", href: "/academics/primary" },
     { label: "Junior High School", href: "/academics/junior-high" },
-    { label: "Senior High School", href: "/academics/senior-high" },
     { label: "Academic Calendar", href: "/academics/calendar" },
   ],
 };

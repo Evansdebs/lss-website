@@ -45,7 +45,7 @@ export function Hero({ config, schoolName }: { config?: Record<string, unknown>;
 
           <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE, delay: 0.7 }}
             className="mt-6 max-w-xl text-lg text-white/80 md:text-xl">
-            A caring community where academic excellence, strong character and creativity grow together — from the early years to senior high.
+            A caring community where academic excellence, strong character and creativity grow together — from the early years to junior high.
           </motion.p>
 
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE, delay: 0.85 }}

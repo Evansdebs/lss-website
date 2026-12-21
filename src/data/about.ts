@@ -12,7 +12,7 @@ export const aboutPages: Record<string, ContentPage> = {
     image: IMAGES.students,
     blocks: [
       { type: "split", eyebrow: "Our Story in Brief", heading: "Education that shapes character as well as minds", sample: true, image: IMAGES.learning, imageAlt: "Pupils learning together in class",
-        body: ["Sample text: our school offers a complete educational journey from the early years to senior high, guided by qualified teachers and a supportive community.", "We believe every child can succeed when they are known, challenged and encouraged. Replace this introduction with the school's official profile."] },
+        body: ["Our school offers a complete educational journey from Creche to Junior High, guided by qualified teachers and a supportive community.", "We believe every child can succeed when they are known, challenged and encouraged."] },
       { type: "cards", eyebrow: "What Defines Us", heading: "The pillars of our school", items: [
         { title: "Academic Rigour", text: "High expectations supported by excellent teaching.", icon: "GraduationCap" },
         { title: "Strong Values", text: "Integrity, respect and responsibility in all we do.", icon: "Heart" },
@@ -83,7 +83,7 @@ export const aboutPages: Record<string, ContentPage> = {
     blocks: [
       { type: "people", heading: "Leadership team", description: "Names and photographs will be added once supplied and consented to.", items: [
         { role: "Headteacher" }, { role: "Deputy Headteacher (Academics)" }, { role: "Deputy Headteacher (Administration)" }, { role: "Head of Early Years" },
-        { role: "Head of Primary" }, { role: "Head of JHS" }, { role: "Head of SHS" }, { role: "School Administrator" },
+        { role: "Head of Primary" }, { role: "Head of JHS" }, { role: "School Administrator" },
       ] },
       { type: "cards", heading: "Governance", columns: 2, items: [
         { title: "Board of Governors", text: "Provides strategic oversight and accountability. Details to be supplied.", icon: "Users" },

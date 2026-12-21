@@ -1,4 +1,4 @@
-﻿/**
+/**
  * SAMPLE homepage content. Stock photos from Unsplash (see public/images/CREDITS.md).
  * Replace with official school content and photography. News/events move to Supabase in Phase 9.
  */
@@ -35,11 +35,10 @@ export const features = [
 ] as const;
 
 export const programmes = [
-  { title: "Creche & Nursery", ages: "Ages 1â€“3", href: "/academics/creche-nursery", image: IMAGES.kids, text: "A warm, playful start to learning." },
-  { title: "Kindergarten", ages: "Ages 4â€“5", href: "/academics/kindergarten", image: IMAGES.kidsClass, text: "Curiosity, creativity and early literacy." },
-  { title: "Primary School", ages: "Basic 1â€“6", href: "/academics/primary", image: IMAGES.primary, text: "Strong foundations across every subject." },
-  { title: "Junior High School", ages: "JHS 1â€“3", href: "/academics/junior-high", image: IMAGES.studying, text: "Preparing confidently for the BECE." },
-  { title: "Senior High School", ages: "SHS 1â€“3", href: "/academics/senior-high", image: IMAGES.lecture, text: "Readiness for WASSCE and beyond." },
+  { title: "Creche & Nursery", ages: "Ages 1–3", href: "/academics/creche-nursery", image: IMAGES.kids, text: "A warm, playful start to learning." },
+  { title: "Kindergarten", ages: "Ages 4–5", href: "/academics/kindergarten", image: IMAGES.kidsClass, text: "Curiosity, creativity and early literacy." },
+  { title: "Primary School", ages: "Basic 1–6", href: "/academics/primary", image: IMAGES.primary, text: "Strong foundations across every subject." },
+  { title: "Junior High School", ages: "JHS 1–3", href: "/academics/junior-high", image: IMAGES.studying, text: "Preparing confidently for the BECE." },
 ];
 
 export const facilities = [

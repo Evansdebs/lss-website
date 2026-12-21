@@ -25,7 +25,7 @@ export const academicPages: Record<string, ContentPage> = {
   "": {
     title: "Academics",
     eyebrow: "Learning at Our School",
-    description: "A coherent journey from the early years to senior high, built on strong foundations and high expectations.",
+    description: "A coherent journey from the early years to junior high, built on strong foundations and high expectations.",
     image: IMAGES.lecture,
     blocks: [
       { type: "split", eyebrow: "Our Philosophy", heading: "Learning that is rigorous, joyful and relevant", image: IMAGES.studying, imageAlt: "Students studying together",
@@ -35,7 +35,6 @@ export const academicPages: Record<string, ContentPage> = {
         { title: "Kindergarten", text: "Curiosity and early literacy.", href: "/academics/kindergarten", image: IMAGES.kidsClass },
         { title: "Primary School", text: "Strong foundations.", href: "/academics/primary", image: IMAGES.primary },
         { title: "Junior High School", text: "Preparing for the BECE.", href: "/academics/junior-high", image: IMAGES.studying },
-        { title: "Senior High School", text: "Preparing for WASSCE.", href: "/academics/senior-high", image: IMAGES.lecture },
       ] },
       { type: "links", eyebrow: "Resources", heading: "Academic information", items: [
         { title: "Curriculum", text: "What our students learn.", href: "/academics/curriculum", image: IMAGES.books },
@@ -92,20 +91,11 @@ export const academicPages: Record<string, ContentPage> = {
   "junior-high": level({
     title: "Junior High School", ages: "JHS 1–3", image: IMAGES.studying, second: IMAGES.lecture,
     description: "Preparing learners confidently for the BECE and the next stage.",
-    overview: ["Our JHS programme deepens subject knowledge and builds the study habits needed for success in the BECE.", "Careers guidance helps learners make informed choices for senior high."],
+    overview: ["Our JHS programme deepens subject knowledge and builds the study habits needed for success in the BECE.", "Careers guidance helps learners make informed choices for their next stage."],
     subjects: ["English Language", "Mathematics", "Integrated Science", "Social Studies", "Computing", "Career Technology", "Creative Arts & Design", "Religious & Moral Education", "Ghanaian Language", "French"],
     approach: [{ title: "Exam readiness", text: "Structured revision and mock exams.", icon: "Target" }, { title: "Practical science", text: "Regular laboratory work.", icon: "FlaskConical" }, { title: "Guidance", text: "Mentoring and career counselling.", icon: "Compass" }],
     objectives: ["Achieve strong BECE outcomes", "Develop independent study skills", "Apply knowledge to real problems", "Explore career interests", "Lead and serve others"],
     activities: ["Debate and quiz clubs", "Science and maths competitions", "Leadership roles", "Inter-school sports", "Excursions"],
-  }),
-  "senior-high": level({
-    title: "Senior High School", ages: "SHS 1–3", image: IMAGES.lecture, second: IMAGES.group,
-    description: "Specialised study preparing students for WASSCE, university and life.",
-    overview: ["Where offered, our SHS programme provides core and elective subjects with strong preparation for the WASSCE.", "Please confirm whether the school offers Senior High School and which programmes are available."],
-    subjects: ["Core: English, Mathematics, Integrated Science, Social Studies", "General Science (sample elective)", "General Arts (sample elective)", "Business (sample elective)", "Visual Arts (sample elective)", "ICT"],
-    approach: [{ title: "Specialist teachers", text: "Subject experts for electives.", icon: "Brain" }, { title: "University readiness", text: "Research and independent study.", icon: "Globe" }, { title: "Mentorship", text: "Personal academic guidance.", icon: "Compass" }],
-    objectives: ["Excel in the WASSCE", "Build critical and analytical thinking", "Prepare for tertiary education", "Develop leadership and responsibility"],
-    activities: ["Model United Nations", "Science and technology fairs", "Prefectship", "Sports and athletics", "Community service"],
   }),
   calendar: {
     title: "Academic Calendar", eyebrow: "Key Dates", image: IMAGES.classroom,

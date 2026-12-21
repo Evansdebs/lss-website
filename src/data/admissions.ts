@@ -16,9 +16,6 @@ export const classOptions = [
   "JHS 1",
   "JHS 2",
   "JHS 3",
-  "SHS 1",
-  "SHS 2",
-  "SHS 3",
 ] as const;
 
 export const admissionsPages: Record<string, ContentPage> = {
@@ -72,7 +69,7 @@ export const admissionsPages: Record<string, ContentPage> = {
         items: [
           "Copy of the child's Birth Certificate",
           "Two recent passport-sized photographs",
-          "Most recent school report card (for Primary, JHS & SHS applicants)",
+          "Most recent school report card (for Primary & JHS applicants)",
           "Transfer letter or testimonial from previous school (where applicable)",
           "Immunisation / health record (for Early Years applicants)",
           "Copy of parent or guardian's valid Ghana Card or ID",
@@ -89,7 +86,6 @@ export const admissionsPages: Record<string, ContentPage> = {
           ["Kindergarten (KG 1–2)", "4 – 5 years", "Play-based readiness check"],
           ["Primary (Basic 1–6)", "6 – 11 years", "Literacy & numeracy placement"],
           ["Junior High (JHS 1–3)", "12 – 14 years", "Entrance assessment & interview"],
-          ["Senior High (SHS 1–3)", "15 – 17 years", "BECE results & interview"],
         ],
         note: "Sample guidelines — confirm exact cut-off dates with the admissions office.",
       },
@@ -146,7 +142,6 @@ export const admissionsPages: Record<string, ContentPage> = {
           ["Kindergarten", "Contact Admissions", "Contact Admissions", "Tuition, workbooks, activities"],
           ["Primary School", "Contact Admissions", "Contact Admissions", "Tuition, ICT & library access"],
           ["Junior High School", "Contact Admissions", "Contact Admissions", "Tuition, lab & exam prep"],
-          ["Senior High School", "Contact Admissions", "Contact Admissions", "Tuition, lab & elective support"],
         ],
         note: "Optional services such as school bus transport, hot meals, and uniforms are billed separately.",
       },
@@ -180,7 +175,7 @@ export const admissionFaqs = [
   },
   {
     q: "Is there an entrance examination?",
-    a: "Early years applicants have an informal, friendly visit. Applicants for Primary, JHS, and SHS take an age-appropriate placement assessment so we can support them effectively.",
+    a: "Early years applicants have an informal, friendly visit. Applicants for Primary and JHS take an age-appropriate placement assessment so we can support them effectively.",
   },
   {
     q: "Can we tour the school before applying?",
