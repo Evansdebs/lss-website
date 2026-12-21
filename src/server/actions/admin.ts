@@ -967,6 +967,7 @@ export async function updateSchoolInfoAction(schoolInfo: SchoolInfo): Promise<Ac
 export async function updateWebsiteSettingsAction(input: {
   school_name: string;
   tagline: string;
+  logo_url?: string;
   address: string;
   phone: string;
   email: string;
@@ -986,6 +987,7 @@ export async function updateWebsiteSettingsAction(input: {
     .update({
       school_name: input.school_name.trim(),
       tagline: input.tagline.trim(),
+      logo_url: input.logo_url?.trim() || null,
       address: input.address.trim(),
       phone: input.phone.trim(),
       email: input.email.trim(),

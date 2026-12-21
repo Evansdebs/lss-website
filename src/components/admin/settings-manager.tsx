@@ -6,12 +6,14 @@ import { toast } from "sonner";
 import type { SchoolStat, WebsiteSettings } from "@/lib/data/public";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/form-controls";
+import { FileUploadField } from "@/components/admin/file-upload-field";
 import { updateWebsiteSettingsAction } from "@/server/actions/admin";
 
 export function SettingsManager({ initialSettings }: { initialSettings: WebsiteSettings }) {
   const router = useRouter();
   const [schoolName, setSchoolName] = useState(initialSettings.school_name);
   const [tagline, setTagline] = useState(initialSettings.tagline);
+  const [logoUrl, setLogoUrl] = useState(initialSettings.logo_url ?? "");
   const [address, setAddress] = useState(initialSettings.address);
   const [phone, setPhone] = useState(initialSettings.phone);
   const [email, setEmail] = useState(initialSettings.email);
@@ -39,6 +41,7 @@ export function SettingsManager({ initialSettings }: { initialSettings: WebsiteS
       const res = await updateWebsiteSettingsAction({
         school_name: schoolName,
         tagline,
+        logo_url: logoUrl,
         address,
         phone,
         email,
@@ -80,6 +83,9 @@ export function SettingsManager({ initialSettings }: { initialSettings: WebsiteS
           <div>
             <label className="mb-1.5 block text-sm font-semibold text-primary">Tagline</label>
             <Input value={tagline} onChange={(e) => setTagline(e.target.value)} className="min-h-11" />
+          </div>
+          <div className="sm:col-span-2">
+            <FileUploadField label="School Logo" value={logoUrl} onChange={setLogoUrl} folder="branding" />
           </div>
           <div>
             <label className="mb-1.5 block text-sm font-semibold text-primary">Address</label>

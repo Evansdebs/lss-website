@@ -29,6 +29,7 @@ export type WebsiteSettings = {
   id: number;
   school_name: string;
   tagline: string;
+  logo_url: string;
   address: string;
   phone: string;
   email: string;
@@ -122,6 +123,7 @@ const DEFAULT_SETTINGS: WebsiteSettings = {
   id: 1,
   school_name: siteConfig.name,
   tagline: siteConfig.tagline,
+  logo_url: "",
   address: siteConfig.contact.address,
   phone: siteConfig.contact.phone,
   email: siteConfig.contact.email,
@@ -160,6 +162,7 @@ export async function getWebsiteSettings(): Promise<WebsiteSettings> {
     id: data.id,
     school_name: data.school_name || DEFAULT_SETTINGS.school_name,
     tagline: data.tagline || DEFAULT_SETTINGS.tagline,
+    logo_url: data.logo_url ? resolveMediaUrl(data.logo_url) : "",
     address: data.address || DEFAULT_SETTINGS.address,
     phone: data.phone || DEFAULT_SETTINGS.phone,
     email: data.email || DEFAULT_SETTINGS.email,
