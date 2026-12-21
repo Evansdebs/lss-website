@@ -1,26 +1,95 @@
 @import "tailwindcss";
 
+/* ==========================================================
+   DESIGN TOKENS — change brand colours here only.
+   ========================================================== */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --brand-primary: #0b4f35;
+  --brand-primary-700: #146646;
+  --brand-primary-800: #083d28;
+  --brand-primary-900: #05291b;
+  --brand-accent: #f4c430;
+  --brand-accent-600: #d4a106;
+  --brand-accent-100: #fef7d6;
+  --brand-surface: #ffffff;
+  --brand-bg: #f6faf7;
+  --brand-text: #1b2e26;
+  --brand-muted: #556b62;
+  --brand-border: #dce7e0;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-primary: var(--brand-primary);
+  --color-primary-700: var(--brand-primary-700);
+  --color-primary-800: var(--brand-primary-800);
+  --color-primary-900: var(--brand-primary-900);
+  --color-accent: var(--brand-accent);
+  --color-accent-600: var(--brand-accent-600);
+  --color-accent-100: var(--brand-accent-100);
+  --color-surface: var(--brand-surface);
+  --color-bg: var(--brand-bg);
+  --color-ink: var(--brand-text);
+  --color-muted: var(--brand-muted);
+  --color-line: var(--brand-border);
+
+  --font-heading: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --breakpoint-xs: 375px;
+  --breakpoint-3xl: 1440px;
+
+  --radius-card: 1rem;
+  --radius-media: 1.5rem;
+
+  --shadow-soft: 0 1px 2px rgb(16 42 67 / 0.04), 0 2px 8px rgb(16 42 67 / 0.04);
+  --shadow-card: 0 2px 4px rgb(16 42 67 / 0.04), 0 12px 32px -8px rgb(16 42 67 / 0.10);
+  --shadow-lift: 0 4px 8px rgb(16 42 67 / 0.06), 0 24px 48px -12px rgb(16 42 67 / 0.18);
+
+  --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.7;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    color: var(--color-primary);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+  }
+  h1 { font-size: clamp(2.25rem, 1.6rem + 3.2vw, 4.5rem); }
+  h2 { font-size: clamp(1.75rem, 1.35rem + 2vw, 3rem); }
+  h3 { font-size: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem); }
+  :focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  ::selection { background: var(--color-accent-100); color: var(--color-primary); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@keyframes slow-zoom {
+  from { transform: scale(1.08); }
+  to { transform: scale(1); }
 }
+.animate-slow-zoom { animation: slow-zoom 12s var(--ease-premium) both; }
