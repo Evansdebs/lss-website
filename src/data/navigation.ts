@@ -11,9 +11,7 @@ export const mainNav: NavItem[] = [
       { label: "School History", href: "/about/history", description: "Our journey through the years" },
       { label: "Mission & Vision", href: "/about/mission-vision", description: "The purpose that guides us" },
       { label: "Core Values", href: "/about/core-values", description: "Principles we live by" },
-      { label: "School Leadership", href: "/about/leadership", description: "Meet our leadership team" },
       { label: "Headteacher's Message", href: "/about/headteacher-message", description: "A welcome from our head" },
-      { label: "Teachers & Staff", href: "/about/staff", description: "Our dedicated educators" },
       { label: "Achievements", href: "/about/achievements", description: "Milestones and recognition" },
     ],
   },
@@ -86,9 +84,3 @@ export const footerLinks = {
     { label: "Academic Calendar", href: "/academics/calendar" },
   ],
 };
-
-/** SAMPLE announcements — managed from the admin dashboard in Phase 10. */
-export const sampleAnnouncements = [
-  { id: "1", message: "Admissions for the next academic year are now open (sample notice).", href: "/admissions" },
-  { id: "2", message: "Upcoming: Speech & Prize-Giving Day (sample event).", href: "/events" },
-];

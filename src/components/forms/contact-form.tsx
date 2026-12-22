@@ -9,7 +9,13 @@ import { submitContactMessage } from "@/server/actions/contact";
 import { Button } from "@/components/ui/button";
 import { FormField, Input, Textarea } from "@/components/ui/form-controls";
 
-export function ContactForm() {
+export function ContactForm({
+  heading = "Send us a message",
+  subtitle = "Have a question about admissions, academics, or visiting our campus? Write to us below.",
+}: {
+  heading?: string;
+  subtitle?: string;
+} = {}) {
   const [sent, setSent] = useState(false);
   const [isPending, startTransition] = useTransition();
 
@@ -59,8 +65,8 @@ export function ContactForm() {
     >
       <input type="text" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden {...register("website")} />
       <div>
-        <h2 className="text-2xl">Send us a message</h2>
-        <p className="mt-1 text-sm text-muted">Have a question about admissions, academics, or visiting our campus? Write to us below.</p>
+        <h2 className="text-2xl">{heading}</h2>
+        <p className="mt-1 text-sm text-muted">{subtitle}</p>
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2">

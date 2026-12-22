@@ -2,26 +2,29 @@ import type { Metadata } from "next";
 import { PageHero } from "@/components/shared/page-hero";
 import { GalleryBrowser } from "@/components/gallery/gallery-browser";
 import { Container, Section } from "@/components/ui/primitives";
-import { IMAGES } from "@/data/home";
-import { getPublishedGallery } from "@/lib/data/public";
+import { buildPageMetadata, getPublishedGallery, getWebsiteSettings } from "@/lib/data/public";
+import { resolveSitePage } from "@/lib/site-content";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Photo & Video Gallery",
-  description: "Explore moments from our campus, classrooms, sports, and student life.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getWebsiteSettings();
+  const page = resolveSitePage(settings.homepage_config, "/gallery")!;
+  return buildPageMetadata("/gallery", page.title, page.description, page.image);
+}
 
 export default async function GalleryPage() {
-  const items = await getPublishedGallery();
+  const [settings, items] = await Promise.all([getWebsiteSettings(), getPublishedGallery()]);
+  const page = resolveSitePage(settings.homepage_config, "/gallery")!;
+
   return (
     <main id="main">
       <PageHero
-        title="Photo & Video Gallery"
-        description="A glimpse into daily life, learning, sports, and celebrations across our campus."
-        image={IMAGES.hero}
-        eyebrow="Campus Moments"
-        crumbs={[{ label: "Home", href: "/" }, { label: "Gallery" }]}
+        title={page.title}
+        description={page.description}
+        image={page.image}
+        eyebrow={page.eyebrow}
+        crumbs={[{ label: "Home", href: "/" }, { label: page.title }]}
       />
       <Section>
         <Container>

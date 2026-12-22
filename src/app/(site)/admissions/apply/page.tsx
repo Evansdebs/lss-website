@@ -2,30 +2,38 @@ import type { Metadata } from "next";
 import { PageHero } from "@/components/shared/page-hero";
 import { ApplicationWizard } from "@/components/forms/application-wizard";
 import { Container, Section } from "@/components/ui/primitives";
-import { IMAGES } from "@/data/home";
+import { buildPageMetadata, getWebsiteSettings } from "@/lib/data/public";
+import { resolveGlobalCopy, resolveSitePage } from "@/lib/site-content";
 
-export const metadata: Metadata = {
-  title: "Online Application",
-  description: "Submit an online admission application for your child.",
-};
+export const dynamic = "force-dynamic";
 
-export default function ApplyPage() {
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getWebsiteSettings();
+  const page = resolveSitePage(settings.homepage_config, "/admissions/apply")!;
+  return buildPageMetadata("/admissions/apply", page.title, page.description, page.image);
+}
+
+export default async function ApplyPage() {
+  const settings = await getWebsiteSettings();
+  const page = resolveSitePage(settings.homepage_config, "/admissions/apply")!;
+  const globalCopy = resolveGlobalCopy(settings.homepage_config);
+
   return (
     <main id="main">
       <PageHero
-        title="Online Application"
-        description="Complete the four-step form below to apply. You will receive an application reference number immediately upon submission."
-        image={IMAGES.ict}
-        eyebrow="Apply Now"
+        title={page.title}
+        description={page.description}
+        image={page.image}
+        eyebrow={page.eyebrow}
         crumbs={[
           { label: "Home", href: "/" },
           { label: "Admissions", href: "/admissions" },
-          { label: "Apply Online" },
+          { label: page.title },
         ]}
       />
       <Section>
         <Container>
-          <ApplicationWizard />
+          <ApplicationWizard classList={globalCopy.apply_classes} />
         </Container>
       </Section>
     </main>

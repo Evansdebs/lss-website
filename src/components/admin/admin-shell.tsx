@@ -3,9 +3,9 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import {
-  BarChart3, Bell, BookOpen, CalendarDays, CalendarRange, Download, FileCheck2, FolderOpen,
+  BarChart3, Bell, BookOpen, CalendarDays, CalendarRange, Download, FileCheck2, FileEdit, FolderOpen,
   Globe, HelpCircle, Home, Images, Info, LayoutDashboard, Lock, LogOut,
-  Mail, Megaphone, Menu, MessageSquareQuote, Newspaper, Search, Settings, Shield, Trash2, Users, X,
+  Mail, Megaphone, Menu, MessageSquareQuote, Newspaper, Search, Settings, Shield, Trash2, X,
 } from "lucide-react";
 import { globalSearchAction } from "@/server/actions/admin-suite";
 import type { AdminSession } from "@/lib/auth/session";
@@ -20,7 +20,8 @@ const NAV = [
   { label: "Notifications", href: "/admin/notifications", icon: Bell, roles: ["super_admin", "admin", "editor"] },
   { label: "Manage Admissions", href: "/admin/admissions", icon: FileCheck2, roles: ["super_admin", "admin"] },
   { label: "Contact Enquiries", href: "/admin/enquiries", icon: Mail, roles: ["super_admin", "admin"] },
-  { label: "Homepage Manager", href: "/admin/homepage", icon: Home, roles: ["super_admin", "admin"] },
+  { label: "Homepage Manager", href: "/admin/homepage", icon: Home, roles: ["super_admin", "admin", "editor"] },
+  { label: "Pages & Site Copy", href: "/admin/pages", icon: FileEdit, roles: ["super_admin", "admin", "editor"] },
   { label: "Manage News", href: "/admin/news", icon: Newspaper, roles: ["super_admin", "admin", "editor"] },
   { label: "Manage Announcements", href: "/admin/announcements", icon: Megaphone, roles: ["super_admin", "admin", "editor"] },
   { label: "Manage Events", href: "/admin/events", icon: CalendarDays, roles: ["super_admin", "admin", "editor"] },
@@ -30,7 +31,6 @@ const NAV = [
   { label: "FAQs", href: "/admin/faqs", icon: HelpCircle, roles: ["super_admin", "admin", "editor"] },
   { label: "Testimonials", href: "/admin/testimonials", icon: MessageSquareQuote, roles: ["super_admin", "admin", "editor"] },
   { label: "School Information", href: "/admin/school-info", icon: Info, roles: ["super_admin", "admin"] },
-  { label: "Staff Profiles", href: "/admin/staff", icon: Users, roles: ["super_admin", "admin"] },
   { label: "Academic Programmes", href: "/admin/programmes", icon: BookOpen, roles: ["super_admin", "admin"] },
   { label: "Manage Downloads", href: "/admin/downloads", icon: Download, roles: ["super_admin", "admin", "editor"] },
   { label: "SEO Management", href: "/admin/seo", icon: Globe, roles: ["super_admin", "admin"] },

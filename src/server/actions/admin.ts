@@ -669,6 +669,7 @@ export async function upsertProgrammeAction(input: {
   overview: string;
   subjects: string[];
   objectives: string[];
+  image_url?: string | null;
   sort_order: number;
   is_published: boolean;
 }): Promise<ActionResult> {
@@ -701,8 +702,25 @@ export async function upsertProgrammeAction(input: {
     await logActivity(auth.supabase, auth.session.id, `Created programme "${payload.level_name}"`, "academic_programmes", data?.id);
   }
 
+  if (input.image_url !== undefined) {
+    const { data: ws } = await auth.supabase
+      .from("website_settings")
+      .select("homepage_config")
+      .eq("id", 1)
+      .maybeSingle();
+    const hc = (ws?.homepage_config as Record<string, unknown> | null) ?? {};
+    const imgs = { ...((hc.programme_images ?? {}) as Record<string, string>) };
+    if (input.image_url?.trim()) imgs[slug] = input.image_url.trim();
+    else delete imgs[slug];
+    await auth.supabase
+      .from("website_settings")
+      .update({ homepage_config: { ...hc, programme_images: imgs } })
+      .eq("id", 1);
+  }
+
   revalidatePath("/admin/programmes");
   revalidatePath("/academics");
+  revalidatePath(`/academics/${slug}`);
   revalidatePath("/");
   return { ok: true };
 }
@@ -906,6 +924,10 @@ export async function inviteAdminUserAction(input: {
 export async function updateUserRoleAction(userId: string, roleName: AdminRole): Promise<ActionResult> {
   const auth = await requireRole(["super_admin"]);
   if ("error" in auth) return { ok: false, error: auth.error };
+
+  if (userId === auth.session.id && roleName !== "super_admin") {
+    return { ok: false, error: "You cannot demote your own Super Admin account." };
+  }
 
   const { data: roleRow, error: roleErr } = await auth.supabase
     .from("roles")

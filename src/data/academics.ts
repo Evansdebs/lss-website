@@ -12,7 +12,7 @@ function level(o: {
     title: o.title, description: o.description, image: o.image, eyebrow: o.ages,
     blocks: [
       { type: "split", eyebrow: "Overview", heading: `About our ${o.title}`, body: o.overview, image: o.second, imageAlt: `${o.title} learners in class` },
-      { type: "list", eyebrow: "Curriculum", heading: "Subjects & learning areas", description: "Aligned with the Ghana Education Service curriculum (to be confirmed).", items: o.subjects },
+      { type: "list", eyebrow: "Curriculum", heading: "Subjects & learning areas", description: "Aligned with the Ghana Education Service (GES) curriculum.", items: o.subjects },
       { type: "cards", eyebrow: "Teaching Approach", heading: "How we teach", items: o.approach },
       { type: "list", eyebrow: "Learning Objectives", heading: "What learners achieve", items: o.objectives },
       { type: "list", eyebrow: "Activities", heading: "Beyond the lesson", items: o.activities },
@@ -49,15 +49,14 @@ export const academicPages: Record<string, ContentPage> = {
     title: "Curriculum", eyebrow: "What We Teach", image: IMAGES.books,
     description: "A broad, balanced curriculum aligned with national standards.",
     blocks: [
-      { type: "split", heading: "Built on the national curriculum", image: IMAGES.studying, imageAlt: "Students reading", sample: true,
-        body: ["Sample text: our curriculum follows the Ghana Education Service (GES) Standards-Based Curriculum at basic level and the Common Core Programme at JHS, enriched with additional programmes.", "Please confirm the official curriculum framework(s) used by the school."] },
-      { type: "table", heading: "Curriculum by level", columns: ["Level", "Framework", "Key focus"], sample: true, rows: [
+      { type: "split", heading: "Built on the national curriculum", image: IMAGES.studying, imageAlt: "Students reading",
+        body: ["Our curriculum follows the Ghana Education Service (GES) Standards-Based Curriculum at the basic level and the Common Core Programme at Junior High School, enriched with practical ICT, creative arts, and character education."] },
+      { type: "table", heading: "Curriculum by level", columns: ["Level", "Framework", "Key focus"], rows: [
         ["Creche & Nursery", "Early Childhood (GES)", "Play, language, social skills"],
         ["Kindergarten", "KG Curriculum (GES)", "Literacy, numeracy, creativity"],
         ["Primary (B1–B6)", "Standards-Based Curriculum", "Core subjects and character"],
-        ["JHS (B7–B9)", "Common Core Programme", "BECE preparation"],
-        ["SHS (1–3)", "SHS Curriculum", "Electives and WASSCE preparation"],
-      ], note: "Sample table — confirm with the school's academic office." },
+        ["JHS (B7–B9)", "Common Core Programme", "BECE preparation & career technology"],
+      ] },
       cta,
     ],
   },
@@ -101,10 +100,10 @@ export const academicPages: Record<string, ContentPage> = {
     title: "Academic Calendar", eyebrow: "Key Dates", image: IMAGES.classroom,
     description: "Term dates, holidays and important events for the academic year.",
     blocks: [
-      { type: "table", heading: "Academic year (sample)", columns: ["Term", "Begins", "Mid-term break", "Ends"], sample: true, rows: [
-        ["First Term", "Date TBC", "Date TBC", "Date TBC"], ["Second Term", "Date TBC", "Date TBC", "Date TBC"], ["Third Term", "Date TBC", "Date TBC", "Date TBC"],
-      ], note: "Official dates will be published once confirmed. A downloadable calendar will be available from the Downloads section." },
-      { type: "links", eyebrow: "Stay informed", heading: "Upcoming events", items: [{ title: "Events calendar", text: "See all upcoming school events.", href: "/events", image: IMAGES.group }] },
+      { type: "links", eyebrow: "Stay informed", heading: "School Events & Downloads", items: [
+        { title: "Events Calendar", text: "See all upcoming school events and celebrations.", href: "/events", image: IMAGES.group },
+        { title: "Academic Downloads", text: "Download printable calendars and circulars.", href: "/academics", image: IMAGES.books },
+      ] },
     ],
   },
   assessment: {
@@ -114,7 +113,7 @@ export const academicPages: Record<string, ContentPage> = {
       { type: "cards", heading: "Our assessment approach", items: [
         { title: "Continuous Assessment", text: "Classwork, projects and homework throughout the term.", icon: "BookOpen" },
         { title: "End-of-Term Exams", text: "Formal examinations each term.", icon: "Target" },
-        { title: "National Examinations", text: "Preparation for BECE and WASSCE.", icon: "GraduationCap" },
+        { title: "National Examinations", text: "Thorough preparation for the BECE.", icon: "GraduationCap" },
         { title: "Report Cards", text: "Detailed termly reports for parents.", icon: "Star" },
         { title: "Parent Conferences", text: "Regular meetings to discuss progress.", icon: "Users" },
         { title: "Learning Support", text: "Extra help where it is needed.", icon: "Heart" },

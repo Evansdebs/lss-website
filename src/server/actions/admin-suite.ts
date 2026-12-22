@@ -243,38 +243,113 @@ export async function deleteSeoPageAction(id: string): Promise<ActionResult> {
 }
 
 // ============================================================================
-// HOMEPAGE MANAGEMENT
+// HOMEPAGE, PAGE CONTENT & GLOBAL COPY MANAGEMENT
 // ============================================================================
-export type HomepageConfig = {
-  hero_eyebrow?: string;
-  hero_title?: string;
-  hero_subtitle?: string;
-  hero_image?: string;
-  cta_primary_label?: string;
-  cta_primary_href?: string;
-  cta_secondary_label?: string;
-  cta_secondary_href?: string;
-  show_welcome?: boolean;
-  show_why_choose_us?: boolean;
-  show_programmes?: boolean;
-  show_stats?: boolean;
-  show_facilities?: boolean;
-  show_student_life?: boolean;
-  show_news?: boolean;
-  show_events?: boolean;
-  show_testimonials?: boolean;
-  show_cta?: boolean;
-};
+export type HomepageConfig = Record<string, unknown>;
+
+async function readCurrentHomepageJson(supabase: SupabaseServer): Promise<Record<string, unknown>> {
+  const { data } = await supabase.from("website_settings").select("homepage_config").eq("id", 1).maybeSingle();
+  return (data?.homepage_config as Record<string, unknown> | null) ?? {};
+}
 
 export async function updateHomepageConfigAction(config: HomepageConfig): Promise<ActionResult> {
-  const auth = await requireRole(["super_admin", "admin"]);
+  const auth = await requireRole(["super_admin", "admin", "editor"]);
   if ("error" in auth) return { ok: false, error: auth.error };
 
-  const { error } = await auth.supabase.from("website_settings").update({ homepage_config: config }).eq("id", 1);
+  const current = await readCurrentHomepageJson(auth.supabase);
+  const merged: Record<string, unknown> = {
+    ...current,
+    ...config,
+    site_pages: current.site_pages ?? {},
+    global_copy: current.global_copy ?? {},
+    programme_images: current.programme_images ?? {},
+  };
+
+  const { error } = await auth.supabase.from("website_settings").update({ homepage_config: merged }).eq("id", 1);
   if (error) return { ok: false, error: error.message };
-  await logActivity(auth.supabase, auth.session.id, "Updated homepage layout & hero", "website_settings", "1");
+  await logActivity(auth.supabase, auth.session.id, "Updated homepage layout & copy", "website_settings", "1");
+  revalidatePath("/", "layout");
   revalidatePath("/admin/homepage");
-  revalidatePath("/");
+  return { ok: true };
+}
+
+export async function updateSitePageContentAction(
+  route: string,
+  pageContent: {
+    title: string;
+    eyebrow?: string;
+    description: string;
+    image: string;
+    blocks: unknown[];
+  },
+): Promise<ActionResult> {
+  const auth = await requireRole(["super_admin", "admin", "editor"]);
+  if ("error" in auth) return { ok: false, error: auth.error };
+  if (!route.startsWith("/")) return { ok: false, error: "Invalid page route." };
+  if (!pageContent.title.trim()) return { ok: false, error: "Page title is required." };
+
+  const current = await readCurrentHomepageJson(auth.supabase);
+  const sitePages = ((current.site_pages ?? {}) as Record<string, unknown>);
+  const nextPages = {
+    ...sitePages,
+    [route]: {
+      title: pageContent.title.trim(),
+      eyebrow: pageContent.eyebrow?.trim() ?? "",
+      description: pageContent.description?.trim() ?? "",
+      image: pageContent.image?.trim() ?? "",
+      blocks: Array.isArray(pageContent.blocks) ? pageContent.blocks : [],
+    },
+  };
+
+  const { error } = await auth.supabase
+    .from("website_settings")
+    .update({ homepage_config: { ...current, site_pages: nextPages } })
+    .eq("id", 1);
+  if (error) return { ok: false, error: error.message };
+
+  await logActivity(auth.supabase, auth.session.id, `Updated page content for ${route}`, "site_pages", route);
+  revalidatePath("/", "layout");
+  revalidatePath(route);
+  revalidatePath("/admin/pages");
+  return { ok: true };
+}
+
+export async function resetSitePageContentAction(route: string): Promise<ActionResult> {
+  const auth = await requireRole(["super_admin", "admin", "editor"]);
+  if ("error" in auth) return { ok: false, error: auth.error };
+
+  const current = await readCurrentHomepageJson(auth.supabase);
+  const sitePages = { ...((current.site_pages ?? {}) as Record<string, unknown>) };
+  delete sitePages[route];
+
+  const { error } = await auth.supabase
+    .from("website_settings")
+    .update({ homepage_config: { ...current, site_pages: sitePages } })
+    .eq("id", 1);
+  if (error) return { ok: false, error: error.message };
+
+  await logActivity(auth.supabase, auth.session.id, `Reset page content to default for ${route}`, "site_pages", route);
+  revalidatePath("/", "layout");
+  revalidatePath(route);
+  revalidatePath("/admin/pages");
+  return { ok: true };
+}
+
+export async function updateGlobalCopyAction(globalCopy: Record<string, unknown>): Promise<ActionResult> {
+  const auth = await requireRole(["super_admin", "admin", "editor"]);
+  if ("error" in auth) return { ok: false, error: auth.error };
+
+  const current = await readCurrentHomepageJson(auth.supabase);
+  const existingGlobal = ((current.global_copy ?? {}) as Record<string, unknown>);
+  const { error } = await auth.supabase
+    .from("website_settings")
+    .update({ homepage_config: { ...current, global_copy: { ...existingGlobal, ...globalCopy } } })
+    .eq("id", 1);
+  if (error) return { ok: false, error: error.message };
+
+  await logActivity(auth.supabase, auth.session.id, "Updated global website labels & form copy", "global_copy", "1");
+  revalidatePath("/", "layout");
+  revalidatePath("/admin/pages");
   return { ok: true };
 }
 
@@ -421,12 +496,11 @@ export async function globalSearchAction(query: string): Promise<
   if (q.length < 2) return { ok: true, data: [] };
 
   const like = `%${q}%`;
-  const [newsRes, evtRes, admRes, enqRes, staffRes] = await Promise.all([
+  const [newsRes, evtRes, admRes, enqRes] = await Promise.all([
     auth.supabase.from("news").select("title").ilike("title", like).limit(4),
     auth.supabase.from("events").select("title").ilike("title", like).limit(4),
     auth.supabase.from("admissions").select("student_full_name, reference_no").ilike("student_full_name", like).limit(4),
     auth.supabase.from("contact_messages").select("subject, name").ilike("subject", like).limit(4),
-    auth.supabase.from("staff").select("full_name, position").ilike("full_name", like).limit(4),
   ]);
 
   const results: { title: string; subtitle: string; href: string }[] = [];
@@ -434,7 +508,6 @@ export async function globalSearchAction(query: string): Promise<
   (evtRes.data ?? []).forEach((r) => results.push({ title: r.title, subtitle: "Event", href: "/admin/events" }));
   (admRes.data ?? []).forEach((r) => results.push({ title: `${r.student_full_name} (${r.reference_no})`, subtitle: "Admission", href: "/admin/admissions" }));
   (enqRes.data ?? []).forEach((r) => results.push({ title: r.subject, subtitle: `Enquiry • ${r.name}`, href: "/admin/enquiries" }));
-  (staffRes.data ?? []).forEach((r) => results.push({ title: r.full_name, subtitle: `Staff • ${r.position}`, href: "/admin/staff" }));
 
   return { ok: true, data: results };
 }

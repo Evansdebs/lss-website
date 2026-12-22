@@ -8,6 +8,7 @@ import { mainNav, type NavItem } from "@/data/navigation";
 import { cn } from "@/lib/utils";
 import { ButtonLink } from "@/components/ui/button";
 import type { WebsiteSettings } from "@/lib/data/public";
+import { resolveGlobalCopy } from "@/lib/site-content";
 import { Logo } from "./logo";
 import { MobileMenu } from "./mobile-menu";
 
@@ -41,6 +42,7 @@ export function SiteHeader({ settings }: { settings?: WebsiteSettings }) {
 
   const enter = (label: string) => { if (closeTimer.current) clearTimeout(closeTimer.current); setOpenMenu(label); };
   const leave = () => { closeTimer.current = setTimeout(() => setOpenMenu(null), 140); };
+  const globalCopy = resolveGlobalCopy(settings?.homepage_config);
 
   return (
     <header
@@ -110,7 +112,7 @@ export function SiteHeader({ settings }: { settings?: WebsiteSettings }) {
         </nav>
 
         <div className="flex items-center gap-2">
-          <ButtonLink href="/admissions/apply" variant="gold" size="sm" className="hidden sm:inline-flex">Apply Now</ButtonLink>
+          <ButtonLink href={globalCopy.header_cta_href} variant="gold" size="sm" className="hidden sm:inline-flex">{globalCopy.header_cta_label}</ButtonLink>
           <button
             type="button"
             onClick={() => setMobileOpen(true)}
@@ -123,7 +125,7 @@ export function SiteHeader({ settings }: { settings?: WebsiteSettings }) {
           </button>
         </div>
       </div>
-      <MobileMenu open={mobileOpen} onClose={() => setMobileOpen(false)} pathname={pathname} />
+      <MobileMenu open={mobileOpen} onClose={() => setMobileOpen(false)} pathname={pathname} settings={settings} />
     </header>
   );
 }

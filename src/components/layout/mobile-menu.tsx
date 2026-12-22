@@ -5,13 +5,28 @@ import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown, Mail, Phone, X } from "lucide-react";
 import { mainNav } from "@/data/navigation";
 import { siteConfig } from "@/lib/site-config";
+import type { WebsiteSettings } from "@/lib/data/public";
+import { resolveGlobalCopy } from "@/lib/site-content";
 import { cn } from "@/lib/utils";
 import { ButtonLink } from "@/components/ui/button";
 import { Logo } from "./logo";
 
-export function MobileMenu({ open, onClose, pathname }: { open: boolean; onClose: () => void; pathname: string }) {
+export function MobileMenu({
+  open,
+  onClose,
+  pathname,
+  settings,
+}: {
+  open: boolean;
+  onClose: () => void;
+  pathname: string;
+  settings?: WebsiteSettings;
+}) {
   const [expanded, setExpanded] = useState<string | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const phone = settings?.phone || siteConfig.contact.phone;
+  const email = settings?.email || siteConfig.contact.email;
+  const globalCopy = resolveGlobalCopy(settings?.homepage_config);
 
   // Lock scroll, close on Escape, trap focus.
   useEffect(() => {
@@ -51,7 +66,7 @@ export function MobileMenu({ open, onClose, pathname }: { open: boolean; onClose
             className="fixed inset-y-0 right-0 z-[70] flex w-full max-w-sm flex-col bg-white shadow-2xl xl:hidden"
           >
             <div className="flex h-[4.5rem] items-center justify-between border-b border-line px-5">
-              <Logo />
+              <Logo schoolName={settings?.school_name} tagline={settings?.tagline} logoUrl={settings?.logo_url} />
               <button onClick={onClose} className="grid size-11 place-items-center rounded-full border border-line text-primary" aria-label="Close menu">
                 <X className="size-5" />
               </button>
@@ -101,10 +116,10 @@ export function MobileMenu({ open, onClose, pathname }: { open: boolean; onClose
             </nav>
 
             <div className="space-y-4 border-t border-line p-5">
-              <ButtonLink href="/admissions/apply" variant="gold" className="w-full" onClick={onClose}>Apply Now</ButtonLink>
+              <ButtonLink href={globalCopy.header_cta_href} variant="gold" className="w-full" onClick={onClose}>{globalCopy.header_cta_label}</ButtonLink>
               <div className="flex flex-col gap-2 text-sm text-muted">
-                <a href={`tel:${siteConfig.contact.phone.replace(/\s/g, "")}`} className="flex items-center gap-2 hover:text-primary"><Phone className="size-4" />{siteConfig.contact.phone}</a>
-                <a href={`mailto:${siteConfig.contact.email}`} className="flex items-center gap-2 hover:text-primary"><Mail className="size-4" />{siteConfig.contact.email}</a>
+                <a href={`tel:${phone.replace(/\s/g, "")}`} className="flex items-center gap-2 hover:text-primary"><Phone className="size-4" />{phone}</a>
+                <a href={`mailto:${email}`} className="flex items-center gap-2 hover:text-primary"><Mail className="size-4" />{email}</a>
               </div>
             </div>
           </motion.div>

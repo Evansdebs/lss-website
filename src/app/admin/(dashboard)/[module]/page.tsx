@@ -7,6 +7,8 @@ import { EnquiriesManager, type AdminEnquiryRow } from "@/components/admin/enqui
 import { UsersManager, type ActivityLogRow, type AdminUserRow } from "@/components/admin/users-manager";
 import { SchoolInfoManager } from "@/components/admin/school-info-manager";
 import { SettingsManager } from "@/components/admin/settings-manager";
+import { PagesManager } from "@/components/admin/pages-manager";
+import { resolveProgrammeImages } from "@/lib/site-content";
 import {
   AnalyticsDashboard, HomepageManager, MediaLibraryManager, NotificationsManager,
   SecuritySystemManager, SeoManager, TrashManager,
@@ -29,11 +31,11 @@ const MODULE_ROLES: Record<string, AdminRole[]> = {
   notifications: ["super_admin", "admin", "editor"],
   media: ["super_admin", "admin", "editor"],
   analytics: ["super_admin", "admin"],
-  homepage: ["super_admin", "admin"],
+  homepage: ["super_admin", "admin", "editor"],
+  pages: ["super_admin", "admin", "editor"],
   seo: ["super_admin", "admin"],
   trash: ["super_admin", "admin"],
   "school-info": ["super_admin", "admin"],
-  staff: ["super_admin", "admin"],
   programmes: ["super_admin", "admin"],
   enquiries: ["super_admin", "admin"],
   users: ["super_admin"],
@@ -73,13 +75,20 @@ export default async function AdminModulePage({ params }: { params: Promise<{ mo
     let categories: Category[] = [];
 
     if (supabase) {
-      const [rowsRes, catsRes] = await Promise.all([
+      const [rowsRes, catsRes, wsRes] = await Promise.all([
         supabase.from(table).select("*").order(orderBy, { ascending: Boolean(ascending) }),
         key === "news"
           ? supabase.from("news_categories").select("id, name, slug").order("name", { ascending: true })
           : Promise.resolve({ data: null }),
+        key === "programmes"
+          ? supabase.from("website_settings").select("homepage_config").eq("id", 1).maybeSingle()
+          : Promise.resolve({ data: null }),
       ]);
       rows = (rowsRes.data as Row[] | null) ?? [];
+      if (key === "programmes" && wsRes.data) {
+        const imgs = resolveProgrammeImages(wsRes.data.homepage_config as Record<string, unknown> | null);
+        rows = rows.map((r) => ({ ...r, image_url: imgs[String(r.slug ?? "")] ?? "" }));
+      }
       categories = (catsRes.data as Category[] | null) ?? [];
     }
 
@@ -204,6 +213,11 @@ export default async function AdminModulePage({ params }: { params: Promise<{ mo
     return <HomepageManager initial={cfg} />;
   }
 
+  if (module === "pages") {
+    const settings = await getWebsiteSettings();
+    return <PagesManager rawHomepageConfig={settings.homepage_config} />;
+  }
+
   if (module === "seo") {
     let rows: SeoPageRow[] = [];
     if (supabase) {
@@ -225,7 +239,10 @@ export default async function AdminModulePage({ params }: { params: Promise<{ mo
   if (module === "media") {
     const files: MediaFileRow[] = [];
     if (supabase) {
-      const folders = ["", "news", "events", "gallery", "staff", "downloads", "hero", "seo", "library", "testimonials"];
+      const folders = [
+        "", "branding", "news", "events", "gallery", "staff", "downloads",
+        "hero", "pages", "programmes", "facilities", "student-life", "seo", "library", "testimonials",
+      ];
       for (const folder of folders) {
         const { data } = await supabase.storage.from("public-media").list(folder, { limit: 50 });
         for (const f of data ?? []) {

@@ -1,15 +1,17 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { format, formatDistanceToNow } from "date-fns";
 import {
   Bell, CheckCheck, Copy, Download, ExternalLink, Globe, KeyRound,
-  Monitor, ShieldAlert, Smartphone, Tablet, Trash2,
+  Monitor, Plus, ShieldAlert, Smartphone, Tablet, Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Input, Textarea } from "@/components/ui/form-controls";
+import { Input, Select, Textarea } from "@/components/ui/form-controls";
 import { FileUploadField } from "@/components/admin/file-upload-field";
+import { resolveHomepageConfig, type FullHomepageConfig, type HomepageFeatureItem } from "@/lib/site-content";
 import { deletePublicMediaAction } from "@/server/actions/admin";
 import {
   changePasswordAction, deleteNotificationAction, deleteSeoPageAction, deleteTrashItemAction,
@@ -130,9 +132,9 @@ export function AnalyticsDashboard({
 }
 
 // ============================================================================
-// 2. HOMEPAGE MANAGEMENT
+// 2. HOMEPAGE MANAGEMENT (COMPLETE TEXT & IMAGE CONTROL)
 // ============================================================================
-const SECTION_TOGGLES: { key: keyof HomepageConfig; label: string }[] = [
+const SECTION_TOGGLES: { key: keyof FullHomepageConfig; label: string }[] = [
   { key: "show_welcome", label: "Welcome & Headteacher Section" },
   { key: "show_why_choose_us", label: "Why Choose Us" },
   { key: "show_programmes", label: "Academic Programmes" },
@@ -145,84 +147,555 @@ const SECTION_TOGGLES: { key: keyof HomepageConfig; label: string }[] = [
   { key: "show_cta", label: "Admissions Call-To-Action" },
 ];
 
+const FEATURE_ICONS: HomepageFeatureItem["icon"][] = [
+  "GraduationCap", "Users", "Building2", "Sprout", "ShieldCheck", "Trophy",
+];
+
+type HomeTab = "hero" | "welcome" | "why" | "facilities" | "student_life" | "headings" | "cta" | "visibility";
+
 export function HomepageManager({ initial }: { initial: HomepageConfig }) {
   const router = useRouter();
-  const [cfg, setCfg] = useState<HomepageConfig>({
-    show_welcome: true, show_why_choose_us: true, show_programmes: true, show_stats: true,
-    show_facilities: true, show_student_life: true, show_news: true, show_events: true,
-    show_testimonials: true, show_cta: true, ...initial,
-  });
+  const [cfg, setCfg] = useState<FullHomepageConfig>(() => resolveHomepageConfig(initial));
+  const [tab, setTab] = useState<HomeTab>("hero");
   const [saving, setSaving] = useState(false);
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
     try {
-      const res = await updateHomepageConfigAction(cfg);
+      const res = await updateHomepageConfigAction(cfg as unknown as HomepageConfig);
       if (!res.ok) return toast.error(res.error);
-      toast.success("Homepage configuration saved");
+      toast.success("Homepage content & images saved");
       router.refresh();
     } finally {
       setSaving(false);
     }
   };
 
+  const tabs: { id: HomeTab; label: string }[] = [
+    { id: "hero", label: "Hero Banner" },
+    { id: "welcome", label: "Welcome Section" },
+    { id: "why", label: "Why Choose Us" },
+    { id: "facilities", label: "Facilities" },
+    { id: "student_life", label: "Student Life" },
+    { id: "headings", label: "Section Headings" },
+    { id: "cta", label: "Admissions CTA" },
+    { id: "visibility", label: "Show / Hide" },
+  ];
+
   return (
     <form onSubmit={save} className="space-y-6">
-      <div>
-        <h1 className="text-2xl md:text-3xl">Homepage Management</h1>
-        <p className="mt-1 text-sm text-muted">Customize the hero banner, call-to-action buttons, and visible homepage sections.</p>
-      </div>
-
-      <div className="grid gap-4 rounded-[var(--radius-card)] border border-line bg-white p-6 shadow-[var(--shadow-soft)] md:grid-cols-2">
-        <h2 className="text-lg md:col-span-2">Hero Banner</h2>
-        <div className="space-y-1.5">
-          <label className="block text-sm font-semibold text-primary">Eyebrow Text</label>
-          <Input value={cfg.hero_eyebrow ?? ""} onChange={(e) => setCfg({ ...cfg, hero_eyebrow: e.target.value })} placeholder="Welcome to Our School" className="min-h-11 text-sm" />
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl md:text-3xl">Homepage Management</h1>
+          <p className="mt-1 text-sm text-muted">
+            Edit every headline, description, card, button, image, and section on the homepage.
+          </p>
         </div>
-        <div className="space-y-1.5">
-          <label className="block text-sm font-semibold text-primary">Hero Headline</label>
-          <Input value={cfg.hero_title ?? ""} onChange={(e) => setCfg({ ...cfg, hero_title: e.target.value })} placeholder="Inspiring minds, shaping futures" className="min-h-11 text-sm" />
-        </div>
-        <div className="space-y-1.5 md:col-span-2">
-          <label className="block text-sm font-semibold text-primary">Hero Description</label>
-          <Textarea value={cfg.hero_subtitle ?? ""} onChange={(e) => setCfg({ ...cfg, hero_subtitle: e.target.value })} rows={3} />
-        </div>
-        <div className="md:col-span-2">
-          <FileUploadField label="Hero Background Image" value={cfg.hero_image ?? ""} onChange={(v) => setCfg({ ...cfg, hero_image: v })} folder="hero" />
-        </div>
-        <div className="md:col-span-2">
-          <FileUploadField label="Welcome Section Image" value={(cfg as Record<string, string>).welcome_image ?? ""} onChange={(v) => setCfg({ ...cfg, welcome_image: v } as HomepageConfig)} folder="hero" />
-        </div>
-        <div className="md:col-span-2">
-          <FileUploadField label="Admissions CTA Background Image" value={(cfg as Record<string, string>).cta_image ?? ""} onChange={(v) => setCfg({ ...cfg, cta_image: v } as HomepageConfig)} folder="hero" />
-        </div>
-        <div className="space-y-1.5">
-          <label className="block text-sm font-semibold text-primary">Primary CTA Label</label>
-          <Input value={cfg.cta_primary_label ?? ""} onChange={(e) => setCfg({ ...cfg, cta_primary_label: e.target.value })} placeholder="Apply Now" className="min-h-11 text-sm" />
-        </div>
-        <div className="space-y-1.5">
-          <label className="block text-sm font-semibold text-primary">Primary CTA Link</label>
-          <Input value={cfg.cta_primary_href ?? ""} onChange={(e) => setCfg({ ...cfg, cta_primary_href: e.target.value })} placeholder="/admissions/apply" className="min-h-11 text-sm" />
+        <div className="flex items-center gap-2">
+          <a
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-white px-4 text-xs font-semibold text-primary hover:bg-bg"
+          >
+            Preview Homepage <ExternalLink className="size-3.5" />
+          </a>
+          <Button type="submit" variant="gold" size="sm" disabled={saving}>
+            {saving ? "Saving…" : "Save Homepage"}
+          </Button>
         </div>
       </div>
 
-      <div className="rounded-[var(--radius-card)] border border-line bg-white p-6 shadow-[var(--shadow-soft)]">
-        <h2 className="text-lg">Section Visibility</h2>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          {SECTION_TOGGLES.map((s) => (
-            <label key={s.key} className="flex cursor-pointer items-center gap-3 rounded-xl border border-line bg-bg/50 px-4 py-3 text-sm font-medium text-primary">
-              <input
-                type="checkbox"
-                checked={Boolean(cfg[s.key])}
-                onChange={(e) => setCfg({ ...cfg, [s.key]: e.target.checked })}
-                className="size-4"
-              />
-              {s.label}
-            </label>
-          ))}
-        </div>
+      <div className="flex flex-wrap gap-1.5 rounded-2xl border border-line bg-white p-2 shadow-[var(--shadow-soft)]">
+        {tabs.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => setTab(t.id)}
+            className={cn(
+              "rounded-xl px-3.5 py-2 text-xs font-semibold transition",
+              tab === t.id ? "bg-primary text-white" : "text-muted hover:bg-bg hover:text-primary",
+            )}
+          >
+            {t.label}
+          </button>
+        ))}
       </div>
+
+      {tab === "hero" && (
+        <div className="grid gap-4 rounded-[var(--radius-card)] border border-line bg-white p-6 shadow-[var(--shadow-soft)] md:grid-cols-2">
+          <h2 className="text-lg md:col-span-2">Hero Banner</h2>
+          <div className="space-y-1.5">
+            <label className="block text-sm font-semibold text-primary">Eyebrow Text (blank = Welcome to School Name)</label>
+            <Input value={cfg.hero_eyebrow} onChange={(e) => setCfg({ ...cfg, hero_eyebrow: e.target.value })} placeholder="Welcome to Our School" className="min-h-11 text-sm" />
+          </div>
+          <div className="space-y-1.5">
+            <label className="block text-sm font-semibold text-primary">Gold Highlighted Word</label>
+            <Input value={cfg.hero_accent_word} onChange={(e) => setCfg({ ...cfg, hero_accent_word: e.target.value })} placeholder="confident" className="min-h-11 text-sm" />
+          </div>
+          <div className="space-y-1.5 md:col-span-2">
+            <label className="block text-sm font-semibold text-primary">Hero Headline</label>
+            <Input value={cfg.hero_title} onChange={(e) => setCfg({ ...cfg, hero_title: e.target.value })} className="min-h-11 text-sm" />
+          </div>
+          <div className="space-y-1.5 md:col-span-2">
+            <label className="block text-sm font-semibold text-primary">Hero Description / Subtitle</label>
+            <Textarea value={cfg.hero_subtitle} onChange={(e) => setCfg({ ...cfg, hero_subtitle: e.target.value })} rows={3} />
+          </div>
+          <div className="md:col-span-2">
+            <FileUploadField label="Hero Background Image" value={cfg.hero_image} onChange={(v) => setCfg({ ...cfg, hero_image: v })} folder="hero" />
+          </div>
+          <div className="space-y-1.5">
+            <label className="block text-sm font-semibold text-primary">Primary Button Label</label>
+            <Input value={cfg.cta_primary_label} onChange={(e) => setCfg({ ...cfg, cta_primary_label: e.target.value })} className="min-h-11 text-sm" />
+          </div>
+          <div className="space-y-1.5">
+            <label className="block text-sm font-semibold text-primary">Primary Button Link</label>
+            <Input value={cfg.cta_primary_href} onChange={(e) => setCfg({ ...cfg, cta_primary_href: e.target.value })} className="min-h-11 text-sm" />
+          </div>
+          <div className="space-y-1.5">
+            <label className="block text-sm font-semibold text-primary">Secondary Button Label</label>
+            <Input value={cfg.cta_secondary_label} onChange={(e) => setCfg({ ...cfg, cta_secondary_label: e.target.value })} className="min-h-11 text-sm" />
+          </div>
+          <div className="space-y-1.5">
+            <label className="block text-sm font-semibold text-primary">Secondary Button Link</label>
+            <Input value={cfg.cta_secondary_href} onChange={(e) => setCfg({ ...cfg, cta_secondary_href: e.target.value })} className="min-h-11 text-sm" />
+          </div>
+        </div>
+      )}
+
+      {tab === "welcome" && (
+        <div className="grid gap-4 rounded-[var(--radius-card)] border border-line bg-white p-6 shadow-[var(--shadow-soft)] md:grid-cols-2">
+          <div className="md:col-span-2">
+            <h2 className="text-lg">Welcome Section</h2>
+            <p className="mt-1 text-xs text-muted">
+              Note: The welcome body narrative, mission, and headteacher name/photo/quote are pulled automatically from{" "}
+              <Link href="/admin/school-info" className="font-semibold text-primary underline">School Information</Link>.
+            </p>
+          </div>
+          <div className="space-y-1.5">
+            <label className="block text-sm font-semibold text-primary">Eyebrow (blank = Welcome to School Name)</label>
+            <Input value={cfg.welcome_eyebrow} onChange={(e) => setCfg({ ...cfg, welcome_eyebrow: e.target.value })} className="min-h-11 text-sm" />
+          </div>
+          <div className="space-y-1.5">
+            <label className="block text-sm font-semibold text-primary">Section Heading</label>
+            <Input value={cfg.welcome_heading} onChange={(e) => setCfg({ ...cfg, welcome_heading: e.target.value })} className="min-h-11 text-sm" />
+          </div>
+          <div className="md:col-span-2">
+            <FileUploadField label="Welcome Feature Image" value={cfg.welcome_image} onChange={(v) => setCfg({ ...cfg, welcome_image: v })} folder="hero" />
+          </div>
+          <div className="space-y-1.5">
+            <label className="block text-sm font-semibold text-primary">Button Label</label>
+            <Input value={cfg.welcome_cta_label} onChange={(e) => setCfg({ ...cfg, welcome_cta_label: e.target.value })} className="min-h-11 text-sm" />
+          </div>
+          <div className="space-y-1.5">
+            <label className="block text-sm font-semibold text-primary">Button Link</label>
+            <Input value={cfg.welcome_cta_href} onChange={(e) => setCfg({ ...cfg, welcome_cta_href: e.target.value })} className="min-h-11 text-sm" />
+          </div>
+        </div>
+      )}
+
+      {tab === "why" && (
+        <div className="space-y-4 rounded-[var(--radius-card)] border border-line bg-white p-6 shadow-[var(--shadow-soft)]">
+          <h2 className="text-lg">Why Choose Us</h2>
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="space-y-1.5">
+              <label className="block text-sm font-semibold text-primary">Eyebrow</label>
+              <Input value={cfg.why_eyebrow} onChange={(e) => setCfg({ ...cfg, why_eyebrow: e.target.value })} className="min-h-11 text-sm" />
+            </div>
+            <div className="space-y-1.5">
+              <label className="block text-sm font-semibold text-primary">Heading</label>
+              <Input value={cfg.why_title} onChange={(e) => setCfg({ ...cfg, why_title: e.target.value })} className="min-h-11 text-sm" />
+            </div>
+            <div className="space-y-1.5 md:col-span-2">
+              <label className="block text-sm font-semibold text-primary">Subtitle / Description</label>
+              <Input value={cfg.why_description} onChange={(e) => setCfg({ ...cfg, why_description: e.target.value })} className="min-h-11 text-sm" />
+            </div>
+          </div>
+
+          <div className="space-y-3 pt-2">
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-bold text-primary">Feature Cards ({cfg.why_items.length})</p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  setCfg({
+                    ...cfg,
+                    why_items: [...cfg.why_items, { icon: "GraduationCap", title: "New Reason", text: "" }],
+                  })
+                }
+              >
+                <Plus className="size-3.5" /> Add Card
+              </Button>
+            </div>
+            {cfg.why_items.map((item, idx) => (
+              <div key={idx} className="grid gap-2 rounded-xl border border-line bg-bg/40 p-3 sm:grid-cols-12">
+                <Select
+                  value={item.icon}
+                  onChange={(e) => {
+                    const why_items = cfg.why_items.map((it, i) =>
+                      i === idx ? { ...it, icon: e.target.value as HomepageFeatureItem["icon"] } : it,
+                    );
+                    setCfg({ ...cfg, why_items });
+                  }}
+                  className="min-h-10 py-1.5 text-xs sm:col-span-3"
+                >
+                  {FEATURE_ICONS.map((ic) => (
+                    <option key={ic} value={ic}>{ic}</option>
+                  ))}
+                </Select>
+                <Input
+                  value={item.title}
+                  placeholder="Card Title"
+                  onChange={(e) => {
+                    const why_items = cfg.why_items.map((it, i) => (i === idx ? { ...it, title: e.target.value } : it));
+                    setCfg({ ...cfg, why_items });
+                  }}
+                  className="min-h-10 text-sm sm:col-span-3"
+                />
+                <div className="flex gap-2 sm:col-span-6">
+                  <Input
+                    value={item.text}
+                    placeholder="Card Description"
+                    onChange={(e) => {
+                      const why_items = cfg.why_items.map((it, i) => (i === idx ? { ...it, text: e.target.value } : it));
+                      setCfg({ ...cfg, why_items });
+                    }}
+                    className="min-h-10 flex-1 text-sm"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setCfg({ ...cfg, why_items: cfg.why_items.filter((_, i) => i !== idx) })}
+                    className="rounded-lg p-2 text-muted hover:text-red-600"
+                    aria-label="Remove card"
+                  >
+                    <Trash2 className="size-4" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {tab === "facilities" && (
+        <div className="space-y-4 rounded-[var(--radius-card)] border border-line bg-white p-6 shadow-[var(--shadow-soft)]">
+          <h2 className="text-lg">Facilities Showcase</h2>
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="space-y-1.5">
+              <label className="block text-sm font-semibold text-primary">Eyebrow</label>
+              <Input value={cfg.facilities_eyebrow} onChange={(e) => setCfg({ ...cfg, facilities_eyebrow: e.target.value })} className="min-h-11 text-sm" />
+            </div>
+            <div className="space-y-1.5">
+              <label className="block text-sm font-semibold text-primary">Heading</label>
+              <Input value={cfg.facilities_title} onChange={(e) => setCfg({ ...cfg, facilities_title: e.target.value })} className="min-h-11 text-sm" />
+            </div>
+            <div className="space-y-1.5">
+              <label className="block text-sm font-semibold text-primary">Button Label</label>
+              <Input value={cfg.facilities_cta_label} onChange={(e) => setCfg({ ...cfg, facilities_cta_label: e.target.value })} className="min-h-11 text-sm" />
+            </div>
+            <div className="space-y-1.5">
+              <label className="block text-sm font-semibold text-primary">Button Link</label>
+              <Input value={cfg.facilities_cta_href} onChange={(e) => setCfg({ ...cfg, facilities_cta_href: e.target.value })} className="min-h-11 text-sm" />
+            </div>
+          </div>
+
+          <div className="space-y-3 pt-2">
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-bold text-primary">Facility Cards ({cfg.facilities_items.length})</p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  setCfg({
+                    ...cfg,
+                    facilities_items: [...cfg.facilities_items, { title: "New Facility", text: "", image: "" }],
+                  })
+                }
+              >
+                <Plus className="size-3.5" /> Add Facility
+              </Button>
+            </div>
+            {cfg.facilities_items.map((item, idx) => (
+              <div key={idx} className="space-y-2 rounded-xl border border-line bg-bg/40 p-4">
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <Input
+                    value={item.title}
+                    placeholder="Facility Title"
+                    onChange={(e) => {
+                      const facilities_items = cfg.facilities_items.map((it, i) =>
+                        i === idx ? { ...it, title: e.target.value } : it,
+                      );
+                      setCfg({ ...cfg, facilities_items });
+                    }}
+                    className="min-h-10 text-sm"
+                  />
+                  <div className="flex gap-2">
+                    <Input
+                      value={item.text}
+                      placeholder="Short caption"
+                      onChange={(e) => {
+                        const facilities_items = cfg.facilities_items.map((it, i) =>
+                          i === idx ? { ...it, text: e.target.value } : it,
+                        );
+                        setCfg({ ...cfg, facilities_items });
+                      }}
+                      className="min-h-10 flex-1 text-sm"
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setCfg({ ...cfg, facilities_items: cfg.facilities_items.filter((_, i) => i !== idx) })
+                      }
+                      className="rounded-lg p-2 text-muted hover:text-red-600"
+                      aria-label="Remove facility"
+                    >
+                      <Trash2 className="size-4" />
+                    </button>
+                  </div>
+                </div>
+                <FileUploadField
+                  label="Facility Image"
+                  value={item.image}
+                  onChange={(url) => {
+                    const facilities_items = cfg.facilities_items.map((it, i) =>
+                      i === idx ? { ...it, image: url } : it,
+                    );
+                    setCfg({ ...cfg, facilities_items });
+                  }}
+                  folder="facilities"
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {tab === "student_life" && (
+        <div className="space-y-4 rounded-[var(--radius-card)] border border-line bg-white p-6 shadow-[var(--shadow-soft)]">
+          <h2 className="text-lg">Student Life Section</h2>
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="space-y-1.5">
+              <label className="block text-sm font-semibold text-primary">Eyebrow</label>
+              <Input value={cfg.student_life_eyebrow} onChange={(e) => setCfg({ ...cfg, student_life_eyebrow: e.target.value })} className="min-h-11 text-sm" />
+            </div>
+            <div className="space-y-1.5">
+              <label className="block text-sm font-semibold text-primary">Heading</label>
+              <Input value={cfg.student_life_title} onChange={(e) => setCfg({ ...cfg, student_life_title: e.target.value })} className="min-h-11 text-sm" />
+            </div>
+            <div className="space-y-1.5 md:col-span-2">
+              <label className="block text-sm font-semibold text-primary">Description</label>
+              <Textarea rows={2} value={cfg.student_life_description} onChange={(e) => setCfg({ ...cfg, student_life_description: e.target.value })} />
+            </div>
+            <div className="space-y-1.5">
+              <label className="block text-sm font-semibold text-primary">Button Label</label>
+              <Input value={cfg.student_life_cta_label} onChange={(e) => setCfg({ ...cfg, student_life_cta_label: e.target.value })} className="min-h-11 text-sm" />
+            </div>
+            <div className="space-y-1.5">
+              <label className="block text-sm font-semibold text-primary">Button Link</label>
+              <Input value={cfg.student_life_cta_href} onChange={(e) => setCfg({ ...cfg, student_life_cta_href: e.target.value })} className="min-h-11 text-sm" />
+            </div>
+          </div>
+
+          <div className="space-y-3 pt-2">
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-bold text-primary">Activity Cards ({cfg.student_life_items.length})</p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  setCfg({
+                    ...cfg,
+                    student_life_items: [
+                      ...cfg.student_life_items,
+                      { title: "New Activity", href: "/student-life", image: "" },
+                    ],
+                  })
+                }
+              >
+                <Plus className="size-3.5" /> Add Activity Card
+              </Button>
+            </div>
+            {cfg.student_life_items.map((item, idx) => (
+              <div key={idx} className="space-y-2 rounded-xl border border-line bg-bg/40 p-4">
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <Input
+                    value={item.title}
+                    placeholder="Activity Title"
+                    onChange={(e) => {
+                      const student_life_items = cfg.student_life_items.map((it, i) =>
+                        i === idx ? { ...it, title: e.target.value } : it,
+                      );
+                      setCfg({ ...cfg, student_life_items });
+                    }}
+                    className="min-h-10 text-sm"
+                  />
+                  <div className="flex gap-2">
+                    <Input
+                      value={item.href}
+                      placeholder="Link URL (e.g. /student-life/sports)"
+                      onChange={(e) => {
+                        const student_life_items = cfg.student_life_items.map((it, i) =>
+                          i === idx ? { ...it, href: e.target.value } : it,
+                        );
+                        setCfg({ ...cfg, student_life_items });
+                      }}
+                      className="min-h-10 flex-1 text-sm"
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setCfg({
+                          ...cfg,
+                          student_life_items: cfg.student_life_items.filter((_, i) => i !== idx),
+                        })
+                      }
+                      className="rounded-lg p-2 text-muted hover:text-red-600"
+                      aria-label="Remove activity"
+                    >
+                      <Trash2 className="size-4" />
+                    </button>
+                  </div>
+                </div>
+                <FileUploadField
+                  label="Activity Image"
+                  value={item.image}
+                  onChange={(url) => {
+                    const student_life_items = cfg.student_life_items.map((it, i) =>
+                      i === idx ? { ...it, image: url } : it,
+                    );
+                    setCfg({ ...cfg, student_life_items });
+                  }}
+                  folder="student-life"
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {tab === "headings" && (
+        <div className="grid gap-4 rounded-[var(--radius-card)] border border-line bg-white p-6 shadow-[var(--shadow-soft)] md:grid-cols-3">
+          <h2 className="text-lg md:col-span-3">Programmes, News, Events &amp; Testimonials Headings</h2>
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold text-muted">Programmes Eyebrow</label>
+            <Input value={cfg.programmes_eyebrow} onChange={(e) => setCfg({ ...cfg, programmes_eyebrow: e.target.value })} className="min-h-10 text-sm" />
+          </div>
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold text-muted">Programmes Heading</label>
+            <Input value={cfg.programmes_title} onChange={(e) => setCfg({ ...cfg, programmes_title: e.target.value })} className="min-h-10 text-sm" />
+          </div>
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold text-muted">Programmes Button Label</label>
+            <Input value={cfg.programmes_cta_label} onChange={(e) => setCfg({ ...cfg, programmes_cta_label: e.target.value })} className="min-h-10 text-sm" />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold text-muted">News Eyebrow</label>
+            <Input value={cfg.news_eyebrow} onChange={(e) => setCfg({ ...cfg, news_eyebrow: e.target.value })} className="min-h-10 text-sm" />
+          </div>
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold text-muted">News Heading</label>
+            <Input value={cfg.news_title} onChange={(e) => setCfg({ ...cfg, news_title: e.target.value })} className="min-h-10 text-sm" />
+          </div>
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold text-muted">News Button Label</label>
+            <Input value={cfg.news_cta_label} onChange={(e) => setCfg({ ...cfg, news_cta_label: e.target.value })} className="min-h-10 text-sm" />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold text-muted">Events Eyebrow</label>
+            <Input value={cfg.events_eyebrow} onChange={(e) => setCfg({ ...cfg, events_eyebrow: e.target.value })} className="min-h-10 text-sm" />
+          </div>
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold text-muted">Events Heading</label>
+            <Input value={cfg.events_title} onChange={(e) => setCfg({ ...cfg, events_title: e.target.value })} className="min-h-10 text-sm" />
+          </div>
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold text-muted">Events Button Label</label>
+            <Input value={cfg.events_cta_label} onChange={(e) => setCfg({ ...cfg, events_cta_label: e.target.value })} className="min-h-10 text-sm" />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold text-muted">Testimonials Eyebrow</label>
+            <Input value={cfg.testimonials_eyebrow} onChange={(e) => setCfg({ ...cfg, testimonials_eyebrow: e.target.value })} className="min-h-10 text-sm" />
+          </div>
+          <div className="space-y-1.5 md:col-span-2">
+            <label className="block text-xs font-semibold text-muted">Testimonials Heading</label>
+            <Input value={cfg.testimonials_title} onChange={(e) => setCfg({ ...cfg, testimonials_title: e.target.value })} className="min-h-10 text-sm" />
+          </div>
+        </div>
+      )}
+
+      {tab === "cta" && (
+        <div className="grid gap-4 rounded-[var(--radius-card)] border border-line bg-white p-6 shadow-[var(--shadow-soft)] md:grid-cols-2">
+          <h2 className="text-lg md:col-span-2">Admissions Call-To-Action Banner</h2>
+          <div className="space-y-1.5">
+            <label className="block text-sm font-semibold text-primary">Eyebrow</label>
+            <Input value={cfg.cta_eyebrow} onChange={(e) => setCfg({ ...cfg, cta_eyebrow: e.target.value })} className="min-h-11 text-sm" />
+          </div>
+          <div className="space-y-1.5">
+            <label className="block text-sm font-semibold text-primary">Heading</label>
+            <Input value={cfg.cta_heading} onChange={(e) => setCfg({ ...cfg, cta_heading: e.target.value })} className="min-h-11 text-sm" />
+          </div>
+          <div className="space-y-1.5 md:col-span-2">
+            <label className="block text-sm font-semibold text-primary">Description</label>
+            <Textarea rows={2} value={cfg.cta_description} onChange={(e) => setCfg({ ...cfg, cta_description: e.target.value })} />
+          </div>
+          <div className="space-y-1.5 md:col-span-2">
+            <label className="block text-sm font-semibold text-primary">Highlight Bullet Points (one per line)</label>
+            <Textarea
+              rows={4}
+              value={cfg.cta_bullets.join("\n")}
+              onChange={(e) =>
+                setCfg({ ...cfg, cta_bullets: e.target.value.split("\n").map((s) => s.trim()).filter(Boolean) })
+              }
+            />
+          </div>
+          <div className="md:col-span-2">
+            <FileUploadField label="CTA Background Image" value={cfg.cta_image} onChange={(v) => setCfg({ ...cfg, cta_image: v })} folder="hero" />
+          </div>
+          <div className="space-y-1.5">
+            <label className="block text-sm font-semibold text-primary">Primary Button Label</label>
+            <Input value={cfg.cta_btn1_label} onChange={(e) => setCfg({ ...cfg, cta_btn1_label: e.target.value })} className="min-h-11 text-sm" />
+          </div>
+          <div className="space-y-1.5">
+            <label className="block text-sm font-semibold text-primary">Primary Button Link</label>
+            <Input value={cfg.cta_btn1_href} onChange={(e) => setCfg({ ...cfg, cta_btn1_href: e.target.value })} className="min-h-11 text-sm" />
+          </div>
+          <div className="space-y-1.5">
+            <label className="block text-sm font-semibold text-primary">Secondary Button Label</label>
+            <Input value={cfg.cta_btn2_label} onChange={(e) => setCfg({ ...cfg, cta_btn2_label: e.target.value })} className="min-h-11 text-sm" />
+          </div>
+          <div className="space-y-1.5">
+            <label className="block text-sm font-semibold text-primary">Secondary Button Link</label>
+            <Input value={cfg.cta_btn2_href} onChange={(e) => setCfg({ ...cfg, cta_btn2_href: e.target.value })} className="min-h-11 text-sm" />
+          </div>
+        </div>
+      )}
+
+      {tab === "visibility" && (
+        <div className="rounded-[var(--radius-card)] border border-line bg-white p-6 shadow-[var(--shadow-soft)]">
+          <h2 className="text-lg">Section Visibility</h2>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            {SECTION_TOGGLES.map((s) => (
+              <label key={s.key} className="flex cursor-pointer items-center gap-3 rounded-xl border border-line bg-bg/50 px-4 py-3 text-sm font-medium text-primary">
+                <input
+                  type="checkbox"
+                  checked={Boolean(cfg[s.key])}
+                  onChange={(e) => setCfg({ ...cfg, [s.key]: e.target.checked })}
+                  className="size-4"
+                />
+                {s.label}
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="flex justify-end">
         <Button type="submit" variant="gold" disabled={saving}>{saving ? "Saving…" : "Save Homepage"}</Button>

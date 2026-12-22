@@ -162,9 +162,10 @@ export function UsersManager({
                   <td className="px-5 py-4">
                     <select
                       value={u.role_name}
+                      disabled={u.id === currentUserId}
                       onChange={(e) => changeRole(u.id, e.target.value as AdminRole)}
                       aria-label={`Role for ${u.full_name}`}
-                      className="rounded-lg border border-line bg-white px-2.5 py-1.5 text-xs font-semibold text-primary"
+                      className="rounded-lg border border-line bg-white px-2.5 py-1.5 text-xs font-semibold text-primary disabled:opacity-60"
                     >
                       <option value="editor">Editor</option>
                       <option value="admin">Admin</option>

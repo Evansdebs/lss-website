@@ -2,26 +2,33 @@ import type { Metadata } from "next";
 import { PageHero } from "@/components/shared/page-hero";
 import { NewsBrowser } from "@/components/news/news-browser";
 import { Container, Section } from "@/components/ui/primitives";
-import { IMAGES } from "@/data/home";
-import { getNewsCategories, getPublishedNews } from "@/lib/data/public";
+import { buildPageMetadata, getNewsCategories, getPublishedNews, getWebsiteSettings } from "@/lib/data/public";
+import { resolveSitePage } from "@/lib/site-content";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Latest News",
-  description: "News, stories, and announcements from our school community.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getWebsiteSettings();
+  const page = resolveSitePage(settings.homepage_config, "/news")!;
+  return buildPageMetadata("/news", page.title, page.description, page.image);
+}
 
 export default async function NewsPage() {
-  const [articles, categories] = await Promise.all([getPublishedNews(), getNewsCategories()]);
+  const [settings, articles, categories] = await Promise.all([
+    getWebsiteSettings(),
+    getPublishedNews(),
+    getNewsCategories(),
+  ]);
+  const page = resolveSitePage(settings.homepage_config, "/news")!;
+
   return (
     <main id="main">
       <PageHero
-        title="News & Announcements"
-        description="Stay up to date with the latest stories, achievements, and notices from across our campus."
-        image={IMAGES.science}
-        eyebrow="School News"
-        crumbs={[{ label: "Home", href: "/" }, { label: "News" }]}
+        title={page.title}
+        description={page.description}
+        image={page.image}
+        eyebrow={page.eyebrow}
+        crumbs={[{ label: "Home", href: "/" }, { label: page.title }]}
       />
       <Section>
         <Container>

@@ -9,7 +9,7 @@ import { ShareButtons } from "@/components/news/share-buttons";
 import { IMAGES } from "@/data/home";
 import { getNewsBySlug, getPublishedNews, resolveMediaUrl } from "@/lib/data/public";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;

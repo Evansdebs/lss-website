@@ -1,13 +1,21 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/shared/page-hero";
 import { Blocks } from "@/components/shared/blocks";
-import { admissionsPages } from "@/data/admissions";
+import { buildPageMetadata, getWebsiteSettings } from "@/lib/data/public";
+import { resolveSitePage } from "@/lib/site-content";
 
-const page = admissionsPages[""];
+export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: page.title, description: page.description };
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getWebsiteSettings();
+  const page = resolveSitePage(settings.homepage_config, "/admissions")!;
+  return buildPageMetadata("/admissions", page.title, page.description, page.image);
+}
 
-export default function AdmissionsPage() {
+export default async function AdmissionsPage() {
+  const settings = await getWebsiteSettings();
+  const page = resolveSitePage(settings.homepage_config, "/admissions")!;
+
   return (
     <main id="main">
       <PageHero
@@ -15,7 +23,7 @@ export default function AdmissionsPage() {
         description={page.description}
         image={page.image}
         eyebrow={page.eyebrow}
-        crumbs={[{ label: "Home", href: "/" }, { label: "Admissions" }]}
+        crumbs={[{ label: "Home", href: "/" }, { label: page.title }]}
       />
       <Blocks blocks={page.blocks} />
     </main>

@@ -3,6 +3,7 @@ import { Mail, MapPin, Phone, Clock } from "lucide-react";
 import { footerLinks } from "@/data/navigation";
 import { siteConfig } from "@/lib/site-config";
 import type { WebsiteSettings } from "@/lib/data/public";
+import { resolveGlobalCopy } from "@/lib/site-content";
 import { Container } from "@/components/ui/primitives";
 import { Logo } from "./logo";
 
@@ -14,6 +15,7 @@ export function SiteFooter({ settings }: { settings?: WebsiteSettings }) {
   const phone = settings?.phone || siteConfig.contact.phone;
   const email = settings?.email || siteConfig.contact.email;
   const hours = settings?.office_hours || siteConfig.contact.hours;
+  const globalCopy = resolveGlobalCopy(settings?.homepage_config);
 
   const socialItems = [
     { label: "Facebook", href: settings?.socials?.facebook || siteConfig.socials.facebook, path: "M14 9h3V5h-3c-2.8 0-4 1.8-4 4v2H7v4h3v8h4v-8h3l1-4h-4V9.5c0-.3.2-.5.5-.5Z" },
@@ -27,7 +29,7 @@ export function SiteFooter({ settings }: { settings?: WebsiteSettings }) {
       <div aria-hidden className="pointer-events-none absolute -right-40 -top-40 size-[32rem] rounded-full bg-accent/5 blur-3xl" />
       <Container className="relative grid gap-12 py-16 md:grid-cols-2 md:py-20 lg:grid-cols-12">
         <div className="lg:col-span-4">
-          <Logo light />
+          <Logo light schoolName={schoolName} tagline={settings?.tagline} logoUrl={settings?.logo_url} />
           <p className="mt-6 max-w-sm text-[0.95rem]">{description}</p>
           {socialItems.length > 0 && (
             <ul className="mt-6 flex gap-3">
@@ -60,7 +62,7 @@ export function SiteFooter({ settings }: { settings?: WebsiteSettings }) {
 
       <div className="border-t border-white/10">
         <Container className="flex flex-col items-center justify-between gap-3 py-6 text-sm sm:flex-row">
-          <p>© {year} {schoolName}. All rights reserved.</p>
+          <p>© {year} {schoolName}. {globalCopy.footer_copyright_suffix}</p>
           <ul className="flex gap-6">
             <li><Link href="/privacy" className="hover:text-white">Privacy Policy</Link></li>
             <li><Link href="/terms" className="hover:text-white">Terms & Conditions</Link></li>

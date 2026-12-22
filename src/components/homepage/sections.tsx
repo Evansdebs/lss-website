@@ -1,22 +1,28 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Building2, CalendarDays, GraduationCap, MapPin, ShieldCheck, Sprout, Trophy, Users } from "lucide-react";
+import {
+  ArrowRight, ArrowUpRight, Building2, CalendarDays, GraduationCap, MapPin,
+  Quote, ShieldCheck, Sprout, Trophy, UserRound, Users,
+} from "lucide-react";
 import { format } from "date-fns";
 import { Reveal, Stagger, StaggerItem } from "@/components/animations/reveal";
 import { CountUp } from "@/components/animations/count-up";
 import { ButtonLink } from "@/components/ui/button";
 import { Badge, Container, Eyebrow, Section, SectionHeading } from "@/components/ui/primitives";
-import { IMAGES, facilities, features, programmes as fallbackProgrammes, studentLife } from "@/data/home";
-import type { PublicEvent, PublicNewsArticle, PublicProgramme, SchoolStat, WebsiteSettings } from "@/lib/data/public";
+import { IMAGES, programmes as fallbackProgrammes } from "@/data/home";
+import type {
+  PublicEvent, PublicNewsArticle, PublicProgramme, PublicTestimonial, SchoolStat, WebsiteSettings,
+} from "@/lib/data/public";
+import { resolveHomepageConfig, resolveProgrammeImages, type FullHomepageConfig } from "@/lib/site-content";
 import { siteConfig } from "@/lib/site-config";
 
 const icons = { GraduationCap, Users, Building2, Sprout, ShieldCheck, Trophy };
 
-export function Welcome({ settings, image }: { settings?: WebsiteSettings; image?: string }) {
+export function Welcome({ settings }: { settings?: WebsiteSettings }) {
   const info = settings?.school_info;
-  const hc = (settings?.homepage_config ?? {}) as Record<string, string>;
-  const welcomeImg = image || hc.welcome_image || IMAGES.learning;
+  const hc = resolveHomepageConfig(settings?.homepage_config);
   const schoolName = settings?.school_name || siteConfig.name;
+  const welcomeEyebrow = hc.welcome_eyebrow?.trim() || `Welcome to ${schoolName}`;
   const headteacherName = info?.headteacher_name || "Headteacher";
   const headteacherTitle = info?.headteacher_title || "Headteacher";
   const headteacherPhoto = info?.headteacher_photo || IMAGES.student;
@@ -32,7 +38,7 @@ export function Welcome({ settings, image }: { settings?: WebsiteSettings; image
       <Container className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
         <Reveal className="relative order-2 lg:order-1">
           <div className="relative aspect-[4/5] overflow-hidden rounded-[var(--radius-media)] sm:aspect-[5/4] lg:aspect-[4/5]">
-            <Image src={welcomeImg} alt="Teacher guiding pupils during a lesson" fill sizes="(min-width:1024px) 50vw, 100vw" className="object-cover" />
+            <Image src={hc.welcome_image || IMAGES.learning} alt="Learning at our school" fill sizes="(min-width:1024px) 50vw, 100vw" className="object-cover" />
           </div>
           <div className="absolute -bottom-6 right-4 w-56 rounded-2xl border border-line bg-white p-4 shadow-[var(--shadow-lift)] sm:right-8 sm:w-64">
             <div className="flex items-center gap-3">
@@ -49,33 +55,42 @@ export function Welcome({ settings, image }: { settings?: WebsiteSettings; image
         </Reveal>
 
         <Reveal className="order-1 lg:order-2" delay={0.1}>
-          <Eyebrow>Welcome to {schoolName}</Eyebrow>
-          <h2 className="mt-4">A place where every child is known, valued and inspired</h2>
-          <p className="mt-6 text-lg text-muted">{history}</p>
+          <Eyebrow>{welcomeEyebrow}</Eyebrow>
+          <h2 className="mt-4">{hc.welcome_heading}</h2>
+          <p className="mt-6 whitespace-pre-line text-lg text-muted">{history}</p>
           {info?.mission && <p className="mt-4 text-muted">{info.mission}</p>}
           <blockquote className="mt-8 border-l-4 border-accent pl-5 italic text-ink">
             “{headteacherMessage}”
             <footer className="mt-2 text-sm not-italic text-muted">— {headteacherName}</footer>
           </blockquote>
-          <ButtonLink href="/about" variant="primary" className="mt-8">Read More <ArrowRight className="size-4" /></ButtonLink>
+          {hc.welcome_cta_label && (
+            <ButtonLink href={hc.welcome_cta_href || "/about"} variant="primary" className="mt-8">
+              {hc.welcome_cta_label} <ArrowRight className="size-4" />
+            </ButtonLink>
+          )}
         </Reveal>
       </Container>
     </Section>
   );
 }
 
-export function WhyChooseUs() {
+export function WhyChooseUs({ config }: { config?: FullHomepageConfig }) {
+  const hc = config ?? resolveHomepageConfig();
   return (
     <Section>
       <Container>
-        <Reveal><SectionHeading align="center" eyebrow="Why Choose Us" title="An education that prepares children for life" description="Six reasons families choose us to partner in their children's growth." /></Reveal>
+        <Reveal>
+          <SectionHeading align="center" eyebrow={hc.why_eyebrow} title={hc.why_title} description={hc.why_description} />
+        </Reveal>
         <Stagger className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {features.map((f, i) => {
-            const Icon = icons[f.icon];
+          {hc.why_items.map((f, i) => {
+            const Icon = icons[f.icon] ?? GraduationCap;
             return (
-              <StaggerItem key={f.title}>
+              <StaggerItem key={`${f.title}-${i}`}>
                 <article className="group relative h-full overflow-hidden rounded-[var(--radius-card)] border border-line bg-white p-7 transition-all duration-500 ease-[var(--ease-premium)] hover:-translate-y-1 hover:border-transparent hover:shadow-[var(--shadow-lift)] md:p-8">
-                  <span className="absolute right-6 top-5 font-[family-name:var(--font-heading)] text-5xl font-extrabold text-primary/[0.05]" aria-hidden>0{i + 1}</span>
+                  <span className="absolute right-6 top-5 font-[family-name:var(--font-heading)] text-5xl font-extrabold text-primary/[0.05]" aria-hidden>
+                    0{i + 1}
+                  </span>
                   <div className="grid size-14 place-items-center rounded-2xl bg-primary text-accent transition-all duration-500 group-hover:scale-105 group-hover:bg-accent group-hover:text-primary">
                     <Icon className="size-6" aria-hidden />
                   </div>
@@ -92,7 +107,17 @@ export function WhyChooseUs() {
   );
 }
 
-export function Programmes({ liveProgrammes }: { liveProgrammes?: PublicProgramme[] }) {
+export function Programmes({
+  liveProgrammes,
+  config,
+  rawHomepageConfig,
+}: {
+  liveProgrammes?: PublicProgramme[];
+  config?: FullHomepageConfig;
+  rawHomepageConfig?: Record<string, unknown>;
+}) {
+  const hc = config ?? resolveHomepageConfig();
+  const progImages = resolveProgrammeImages(rawHomepageConfig);
   const hasLive = liveProgrammes && liveProgrammes.length > 0;
   const items = hasLive
     ? liveProgrammes.map((p, idx) => ({
@@ -100,7 +125,7 @@ export function Programmes({ liveProgrammes }: { liveProgrammes?: PublicProgramm
         ages: p.age_range ?? "All learners",
         text: p.overview,
         href: `/academics/${p.slug}`,
-        image: fallbackProgrammes[idx % fallbackProgrammes.length].image,
+        image: progImages[p.slug] || fallbackProgrammes[idx % fallbackProgrammes.length].image,
       }))
     : fallbackProgrammes;
 
@@ -108,12 +133,20 @@ export function Programmes({ liveProgrammes }: { liveProgrammes?: PublicProgramm
     <Section className="bg-white">
       <Container>
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <Reveal><SectionHeading eyebrow="Academic Programmes" title="A seamless journey from first steps to graduation" /></Reveal>
-          <Reveal delay={0.1}><ButtonLink href="/academics" variant="outline">All programmes <ArrowRight className="size-4" /></ButtonLink></Reveal>
+          <Reveal>
+            <SectionHeading eyebrow={hc.programmes_eyebrow} title={hc.programmes_title} />
+          </Reveal>
+          {hc.programmes_cta_label && (
+            <Reveal delay={0.1}>
+              <ButtonLink href="/academics" variant="outline">
+                {hc.programmes_cta_label} <ArrowRight className="size-4" />
+              </ButtonLink>
+            </Reveal>
+          )}
         </div>
         <Stagger className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-6">
           {items.map((p, i) => (
-            <StaggerItem key={p.title} className={i < 2 ? "lg:col-span-3" : "lg:col-span-2"}>
+            <StaggerItem key={p.title} className={items.length === 4 ? "lg:col-span-3" : i < 2 ? "lg:col-span-3" : "lg:col-span-2"}>
               <Link href={p.href} className="group relative block aspect-[4/5] overflow-hidden rounded-[var(--radius-media)] sm:aspect-[4/5] lg:aspect-auto lg:h-[26rem]">
                 <Image src={p.image} alt={`${p.title} learners`} fill sizes="(min-width:1024px) 40vw, (min-width:640px) 50vw, 100vw" className="object-cover transition-transform duration-700 ease-[var(--ease-premium)] group-hover:scale-105" />
                 <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-primary-900/90 via-primary-900/30 to-transparent" />
@@ -144,7 +177,9 @@ export function Stats({ stats }: { stats?: SchoolStat[] }) {
           {stats.map((s, i) => (
             <Reveal key={s.label} delay={i * 0.08} className="flex flex-col text-center lg:border-l lg:border-white/10 lg:first:border-0">
               <dt className="order-2 mt-2 text-sm font-medium uppercase tracking-[0.14em] text-white/70">{s.label}</dt>
-              <dd className="font-[family-name:var(--font-heading)] text-4xl font-extrabold text-accent sm:text-5xl lg:text-6xl"><CountUp to={s.value} suffix={s.suffix ?? ""} /></dd>
+              <dd className="font-[family-name:var(--font-heading)] text-4xl font-extrabold text-accent sm:text-5xl lg:text-6xl">
+                <CountUp to={s.value} suffix={s.suffix ?? ""} />
+              </dd>
             </Reveal>
           ))}
         </dl>
@@ -153,47 +188,68 @@ export function Stats({ stats }: { stats?: SchoolStat[] }) {
   );
 }
 
-export function Facilities() {
+export function Facilities({ config }: { config?: FullHomepageConfig }) {
+  const hc = config ?? resolveHomepageConfig();
   return (
     <Section>
       <Container>
-        <Reveal><SectionHeading align="center" eyebrow="Our Facilities" title="Spaces designed for learning, discovery and play" /></Reveal>
+        <Reveal>
+          <SectionHeading align="center" eyebrow={hc.facilities_eyebrow} title={hc.facilities_title} />
+        </Reveal>
         <Stagger className="mt-12 grid auto-rows-[16rem] gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:auto-rows-[15rem]">
-          {facilities.map((f, i) => (
-            <StaggerItem key={f.title} className={i === 0 ? "sm:col-span-2 lg:row-span-2" : i === 3 ? "lg:col-span-2" : ""}>
+          {hc.facilities_items.map((f, i) => (
+            <StaggerItem key={`${f.title}-${i}`} className={i === 0 ? "sm:col-span-2 lg:row-span-2" : i === 3 ? "lg:col-span-2" : ""}>
               <figure className="group relative h-full overflow-hidden rounded-[var(--radius-card)]">
-                <Image src={f.image} alt={f.title} fill sizes="(min-width:1024px) 50vw, (min-width:640px) 50vw, 100vw" className="object-cover transition-transform duration-700 ease-[var(--ease-premium)] group-hover:scale-110" />
+                <Image src={f.image || IMAGES.classroom} alt={f.title} fill sizes="(min-width:1024px) 50vw, (min-width:640px) 50vw, 100vw" className="object-cover transition-transform duration-700 ease-[var(--ease-premium)] group-hover:scale-110" />
                 <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-primary-900/85 via-primary-900/10 to-transparent transition-opacity duration-500" />
                 <figcaption className="absolute inset-x-0 bottom-0 p-5">
                   <h3 className="text-lg text-white md:text-xl">{f.title}</h3>
-                  <p className="mt-1 max-h-0 overflow-hidden text-sm text-white/80 opacity-0 transition-all duration-500 group-hover:max-h-12 group-hover:opacity-100 max-lg:max-h-12 max-lg:opacity-100">{f.text}</p>
+                  <p className="mt-1 max-h-0 overflow-hidden text-sm text-white/80 opacity-0 transition-all duration-500 group-hover:max-h-12 group-hover:opacity-100 max-lg:max-h-12 max-lg:opacity-100">
+                    {f.text}
+                  </p>
                 </figcaption>
               </figure>
             </StaggerItem>
           ))}
         </Stagger>
-        <div className="mt-10 text-center"><ButtonLink href="/student-life/facilities" variant="outline">Explore facilities <ArrowRight className="size-4" /></ButtonLink></div>
+        {hc.facilities_cta_label && (
+          <div className="mt-10 text-center">
+            <ButtonLink href={hc.facilities_cta_href || "/student-life/facilities"} variant="outline">
+              {hc.facilities_cta_label} <ArrowRight className="size-4" />
+            </ButtonLink>
+          </div>
+        )}
       </Container>
     </Section>
   );
 }
 
-export function StudentLife() {
+export function StudentLife({ config }: { config?: FullHomepageConfig }) {
+  const hc = config ?? resolveHomepageConfig();
   return (
     <Section className="bg-white">
       <Container className="grid gap-12 lg:grid-cols-12 lg:gap-16">
         <Reveal className="lg:col-span-4 lg:sticky lg:top-28 lg:self-start">
-          <SectionHeading eyebrow="Student Life" title="Learning that goes far beyond the classroom" description="From the sports field to the stage, students discover passions, build friendships and develop as leaders." />
-          <ButtonLink href="/student-life" className="mt-8">Explore student life <ArrowRight className="size-4" /></ButtonLink>
+          <SectionHeading
+            eyebrow={hc.student_life_eyebrow}
+            title={hc.student_life_title}
+            description={hc.student_life_description}
+          />
+          {hc.student_life_cta_label && (
+            <ButtonLink href={hc.student_life_cta_href || "/student-life"} className="mt-8">
+              {hc.student_life_cta_label} <ArrowRight className="size-4" />
+            </ButtonLink>
+          )}
         </Reveal>
         <Stagger className="grid grid-cols-2 gap-3 sm:gap-4 lg:col-span-8 lg:grid-cols-3">
-          {studentLife.map((s, i) => (
-            <StaggerItem key={s.title} className={i % 3 === 1 ? "lg:translate-y-10" : ""}>
-              <Link href={s.href} className="group relative block aspect-[3/4] overflow-hidden rounded-[var(--radius-card)]">
-                <Image src={s.image} alt={s.title} fill sizes="(min-width:1024px) 22vw, 50vw" className="object-cover transition-transform duration-700 group-hover:scale-110" />
+          {hc.student_life_items.map((s, i) => (
+            <StaggerItem key={`${s.title}-${i}`} className={i % 3 === 1 ? "lg:translate-y-10" : ""}>
+              <Link href={s.href || "/student-life"} className="group relative block aspect-[3/4] overflow-hidden rounded-[var(--radius-card)]">
+                <Image src={s.image || IMAGES.sports} alt={s.title} fill sizes="(min-width:1024px) 22vw, 50vw" className="object-cover transition-transform duration-700 group-hover:scale-110" />
                 <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-primary-900/80 to-transparent" />
                 <h3 className="absolute inset-x-0 bottom-0 flex items-center justify-between p-4 text-base text-white sm:text-lg">
-                  {s.title}<ArrowUpRight className="size-4 opacity-0 transition-opacity group-hover:opacity-100" aria-hidden />
+                  {s.title}
+                  <ArrowUpRight className="size-4 opacity-0 transition-opacity group-hover:opacity-100" aria-hidden />
                 </h3>
               </Link>
             </StaggerItem>
@@ -204,15 +260,22 @@ export function StudentLife() {
   );
 }
 
-export function LatestNews({ articles = [] }: { articles?: PublicNewsArticle[] }) {
+export function LatestNews({ articles = [], config }: { articles?: PublicNewsArticle[]; config?: FullHomepageConfig }) {
   if (articles.length === 0) return null;
+  const hc = config ?? resolveHomepageConfig();
   const [lead, ...rest] = articles;
   return (
     <Section>
       <Container>
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <Reveal><SectionHeading eyebrow="Latest News" title="Stories from our school community" /></Reveal>
-          <Reveal delay={0.1}><ButtonLink href="/news" variant="outline">View all news <ArrowRight className="size-4" /></ButtonLink></Reveal>
+          <Reveal>
+            <SectionHeading eyebrow={hc.news_eyebrow} title={hc.news_title} />
+          </Reveal>
+          <Reveal delay={0.1}>
+            <ButtonLink href="/news" variant="outline">
+              {hc.news_cta_label || "View all news"} <ArrowRight className="size-4" />
+            </ButtonLink>
+          </Reveal>
         </div>
         <div className="mt-12 grid gap-6 lg:grid-cols-2">
           <Reveal>
@@ -237,7 +300,9 @@ export function LatestNews({ articles = [] }: { articles?: PublicNewsArticle[] }
                   <div className="p-6 sm:col-span-3">
                     <NewsMeta category={n.category_name} date={n.published_at} />
                     <h3 className="mt-3 text-lg transition-colors group-hover:text-accent-600">{n.title}</h3>
-                    <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary">Read more <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" /></span>
+                    <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary">
+                      Read more <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" />
+                    </span>
                   </div>
                 </Link>
               </Reveal>
@@ -258,21 +323,28 @@ function NewsMeta({ category, date }: { category: string; date: string }) {
   );
 }
 
-export function UpcomingEvents({ events = [] }: { events?: PublicEvent[] }) {
+export function UpcomingEvents({ events = [], config }: { events?: PublicEvent[]; config?: FullHomepageConfig }) {
   if (events.length === 0) return null;
+  const hc = config ?? resolveHomepageConfig();
   return (
     <Section className="bg-white">
       <Container>
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <Reveal><SectionHeading eyebrow="Upcoming Events" title="Dates for your calendar" /></Reveal>
-          <Reveal delay={0.1}><ButtonLink href="/events" variant="outline">All events <ArrowRight className="size-4" /></ButtonLink></Reveal>
+          <Reveal>
+            <SectionHeading eyebrow={hc.events_eyebrow} title={hc.events_title} />
+          </Reveal>
+          <Reveal delay={0.1}>
+            <ButtonLink href="/events" variant="outline">
+              {hc.events_cta_label || "All events"} <ArrowRight className="size-4" />
+            </ButtonLink>
+          </Reveal>
         </div>
         <Stagger className="mt-12 grid gap-6 md:grid-cols-3">
           {events.map((e) => {
             const d = new Date(e.starts_at);
             return (
               <StaggerItem key={e.slug}>
-                <article className="group h-full overflow-hidden rounded-[var(--radius-card)] border border-line bg-bg transition-all duration-500 hover:-translate-y-1 hover:bg-white hover:shadow-[var(--shadow-lift)]">
+                <article className="group relative h-full overflow-hidden rounded-[var(--radius-card)] border border-line bg-bg transition-all duration-500 hover:-translate-y-1 hover:bg-white hover:shadow-[var(--shadow-lift)]">
                   <div className="relative aspect-[16/10] overflow-hidden">
                     <Image src={e.cover_image || IMAGES.group} alt={e.title} fill sizes="(min-width:768px) 33vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
                     <div className="absolute left-4 top-4 rounded-2xl bg-white px-3 py-2 text-center shadow-[var(--shadow-card)]">
@@ -282,8 +354,14 @@ export function UpcomingEvents({ events = [] }: { events?: PublicEvent[] }) {
                   </div>
                   <div className="p-6">
                     <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
-                      <span className="inline-flex items-center gap-1.5"><CalendarDays className="size-4" aria-hidden /><time dateTime={e.starts_at}>{format(d, "EEE, d MMM yyyy")}</time></span>
-                      <span className="inline-flex items-center gap-1.5"><MapPin className="size-4" aria-hidden />{e.location}</span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <CalendarDays className="size-4" aria-hidden />
+                        <time dateTime={e.starts_at}>{format(d, "EEE, d MMM yyyy")}</time>
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <MapPin className="size-4" aria-hidden />
+                        {e.location}
+                      </span>
                     </div>
                     <h3 className="mt-3 text-xl">{e.title}</h3>
                     <p className="mt-2 text-muted">{e.summary}</p>
@@ -301,28 +379,89 @@ export function UpcomingEvents({ events = [] }: { events?: PublicEvent[] }) {
   );
 }
 
-export function AdmissionCTA({ image }: { image?: string } = {}) {
+export function TestimonialsSection({
+  testimonials = [],
+  config,
+}: {
+  testimonials?: PublicTestimonial[];
+  config?: FullHomepageConfig;
+}) {
+  if (testimonials.length === 0) return null;
+  const hc = config ?? resolveHomepageConfig();
+  return (
+    <Section className="bg-bg">
+      <Container>
+        <Reveal>
+          <SectionHeading align="center" eyebrow={hc.testimonials_eyebrow} title={hc.testimonials_title} />
+        </Reveal>
+        <Stagger className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {testimonials.slice(0, 6).map((t) => (
+            <StaggerItem key={t.id}>
+              <article className="flex h-full flex-col justify-between rounded-[var(--radius-card)] border border-line bg-white p-7 shadow-[var(--shadow-soft)]">
+                <div>
+                  <Quote className="size-8 text-accent" aria-hidden />
+                  <blockquote className="mt-4 text-ink leading-relaxed">“{t.quote}”</blockquote>
+                </div>
+                <div className="mt-6 flex items-center gap-3 border-t border-line pt-4">
+                  {t.photo_url ? (
+                    <div className="relative size-11 shrink-0 overflow-hidden rounded-full border border-line">
+                      <Image src={t.photo_url} alt={t.author_name} fill sizes="44px" className="object-cover" />
+                    </div>
+                  ) : (
+                    <div className="grid size-11 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+                      <UserRound className="size-5" aria-hidden />
+                    </div>
+                  )}
+                  <div>
+                    <p className="font-[family-name:var(--font-heading)] text-sm font-bold text-primary">{t.author_name}</p>
+                    <p className="text-xs text-muted">{t.author_role}</p>
+                  </div>
+                </div>
+              </article>
+            </StaggerItem>
+          ))}
+        </Stagger>
+      </Container>
+    </Section>
+  );
+}
+
+export function AdmissionCTA({ config }: { config?: FullHomepageConfig }) {
+  const hc = config ?? resolveHomepageConfig();
   return (
     <Section>
       <Container>
         <Reveal className="relative isolate overflow-hidden rounded-[2rem] bg-primary px-6 py-14 sm:px-12 md:py-20 lg:px-20">
-          <Image src={image || IMAGES.group} alt="" fill sizes="100vw" className="-z-20 object-cover opacity-25" />
+          <Image src={hc.cta_image || IMAGES.group} alt="" fill sizes="100vw" className="-z-20 object-cover opacity-25" />
           <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-primary via-primary/95 to-primary/60" />
           <div aria-hidden className="absolute -right-24 -top-24 -z-10 size-72 rounded-full border-[40px] border-accent/15" />
           <div className="grid items-center gap-10 lg:grid-cols-5">
             <div className="lg:col-span-3">
-              <Eyebrow light>Admissions Open</Eyebrow>
-              <h2 className="mt-4 text-white">Begin your child&apos;s journey with us</h2>
-              <p className="mt-4 max-w-xl text-lg text-white/75">Applications are welcome for all levels. Apply online in a few simple steps, or speak with our admissions office to arrange a visit.</p>
-              <ul className="mt-6 grid gap-2 text-white/85 sm:grid-cols-2">
-                {["Simple online application", "Campus tours available", "Supportive admissions team", "Clear fee information"].map((t) => (
-                  <li key={t} className="flex items-center gap-2"><span className="size-1.5 rounded-full bg-accent" aria-hidden />{t}</li>
-                ))}
-              </ul>
+              {hc.cta_eyebrow && <Eyebrow light>{hc.cta_eyebrow}</Eyebrow>}
+              <h2 className="mt-4 text-white">{hc.cta_heading}</h2>
+              {hc.cta_description && <p className="mt-4 max-w-xl text-lg text-white/75">{hc.cta_description}</p>}
+              {hc.cta_bullets.length > 0 && (
+                <ul className="mt-6 grid gap-2 text-white/85 sm:grid-cols-2">
+                  {hc.cta_bullets.map((t) => (
+                    <li key={t} className="flex items-center gap-2">
+                      <span className="size-1.5 rounded-full bg-accent" aria-hidden />
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
             <div className="flex flex-col gap-3 sm:flex-row lg:col-span-2 lg:flex-col lg:items-end">
-              <ButtonLink href="/admissions/apply" variant="gold" size="lg" className="lg:w-64">Apply Now <ArrowRight className="size-4" /></ButtonLink>
-              <ButtonLink href="/contact" variant="ghostLight" size="lg" className="lg:w-64">Contact Admissions</ButtonLink>
+              {hc.cta_btn1_label && (
+                <ButtonLink href={hc.cta_btn1_href || "/admissions/apply"} variant="gold" size="lg" className="lg:w-64">
+                  {hc.cta_btn1_label} <ArrowRight className="size-4" />
+                </ButtonLink>
+              )}
+              {hc.cta_btn2_label && (
+                <ButtonLink href={hc.cta_btn2_href || "/contact"} variant="ghostLight" size="lg" className="lg:w-64">
+                  {hc.cta_btn2_label}
+                </ButtonLink>
+              )}
             </div>
           </div>
         </Reveal>

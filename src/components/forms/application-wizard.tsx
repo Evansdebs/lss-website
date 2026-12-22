@@ -24,7 +24,8 @@ const ALLOWED_TYPES = ["application/pdf", "image/jpeg", "image/png"];
 
 type UploadedDoc = { name: string; size: number; progress: number };
 
-export function ApplicationWizard() {
+export function ApplicationWizard({ classList }: { classList?: readonly string[] } = {}) {
+  const availableClasses = classList && classList.length > 0 ? classList : classOptions;
   const [step, setStep] = useState(0);
   const [docs, setDocs] = useState<UploadedDoc[]>([]);
   const [submitted, setSubmitted] = useState<{ referenceNo: string; studentName: string } | null>(null);
@@ -214,7 +215,7 @@ export function ApplicationWizard() {
                 <FormField id="classApplyingFor" label="Class Applying For" required error={errors.classApplyingFor?.message}>
                   <Select id="classApplyingFor" aria-invalid={!!errors.classApplyingFor} {...register("classApplyingFor")}>
                     <option value="">Select class…</option>
-                    {classOptions.map((c) => <option key={c} value={c}>{c}</option>)}
+                    {availableClasses.map((c) => <option key={c} value={c}>{c}</option>)}
                   </Select>
                 </FormField>
                 <div className="sm:col-span-2">

@@ -78,8 +78,7 @@ export const admissionsPages: Record<string, ContentPage> = {
       {
         type: "table",
         eyebrow: "Age Guidelines",
-        heading: "Entry age by level (sample)",
-        sample: true,
+        heading: "Entry age by level",
         columns: ["Level", "Typical Age Range", "Assessment"],
         rows: [
           ["Creche & Nursery", "1 – 3 years", "Informal parent & child visit"],
@@ -87,7 +86,7 @@ export const admissionsPages: Record<string, ContentPage> = {
           ["Primary (Basic 1–6)", "6 – 11 years", "Literacy & numeracy placement"],
           ["Junior High (JHS 1–3)", "12 – 14 years", "Entrance assessment & interview"],
         ],
-        note: "Sample guidelines — confirm exact cut-off dates with the admissions office.",
+        note: "Contact our admissions office for exact age cut-off dates.",
       },
       {
         type: "cta",
@@ -127,15 +126,9 @@ export const admissionsPages: Record<string, ContentPage> = {
     image: IMAGES.group,
     blocks: [
       {
-        type: "notice",
-        heading: "Official fee schedule to be confirmed",
-        text: "The table below shows the structure only. Official termly tuition and admission fees will be published here once confirmed by the school administration, or provided upon enquiry.",
-      },
-      {
         type: "table",
         eyebrow: "Fee Structure",
-        heading: "Termly tuition overview (sample)",
-        sample: true,
+        heading: "Termly tuition overview",
         columns: ["Level", "Admission Fee", "Termly Tuition", "Includes"],
         rows: [
           ["Creche & Nursery", "Contact Admissions", "Contact Admissions", "Tuition, learning materials"],
@@ -187,6 +180,6 @@ export const admissionFaqs = [
   },
   {
     q: "Do you offer school bus transport and meals?",
-    a: "Optional transport routes and nutritious school meals are available (sample — confirm routes and availability with the school office).",
+    a: "Optional transport routes and nutritious school meals are available. Contact the school office for current routes and meal plans.",
   },
 ];

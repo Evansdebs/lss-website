@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import { Reveal, Stagger, StaggerItem } from "@/components/animations/reveal";
 import { ButtonLink } from "@/components/ui/button";
-import { Badge, Container, Eyebrow, SampleBadge, Section, SectionHeading } from "@/components/ui/primitives";
+import { Badge, Container, Eyebrow, Section, SectionHeading } from "@/components/ui/primitives";
 
 export const ICONS = {
   Award, BookOpen, Brain, Calculator, CalendarDays, Compass, FlaskConical, Globe, GraduationCap, Handshake, Heart, Lightbulb,
@@ -19,12 +19,13 @@ export type Block =
   | { type: "cards"; eyebrow?: string; heading: string; description?: string; items: { title: string; text: string; icon?: IconName }[]; columns?: 2 | 3 | 4 }
   | { type: "list"; eyebrow?: string; heading: string; description?: string; items: string[] }
   | { type: "timeline"; eyebrow?: string; heading: string; items: { label: string; title: string; text: string }[]; sample?: boolean }
-  | { type: "people"; eyebrow?: string; heading: string; description?: string; items: { role: string; group?: string }[] }
+  | { type: "people"; eyebrow?: string; heading: string; description?: string; items: { name?: string; role: string; photo?: string; bio?: string; group?: string }[] }
   | { type: "quote"; quote: string; author: string; sample?: boolean }
   | { type: "table"; eyebrow?: string; heading: string; columns: string[]; rows: string[][]; note?: string; sample?: boolean }
   | { type: "links"; eyebrow?: string; heading: string; items: { title: string; text: string; href: string; image: string }[] }
   | { type: "notice"; heading: string; text: string }
-  | { type: "cta"; heading: string; text: string };
+  | { type: "prose"; eyebrow?: string; heading: string; body: string[] }
+  | { type: "cta"; heading: string; text: string; primaryLabel?: string; primaryHref?: string; secondaryLabel?: string; secondaryHref?: string };
 
 export function Blocks({ blocks }: { blocks: Block[] }) {
   return (
@@ -37,11 +38,10 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
   );
 }
 
-function Head({ eyebrow, heading, description, sample }: { eyebrow?: string; heading: string; description?: string; sample?: boolean }) {
+function Head({ eyebrow, heading, description }: { eyebrow?: string; heading: string; description?: string; sample?: boolean }) {
   return (
     <Reveal>
       <SectionHeading eyebrow={eyebrow} title={heading} description={description} />
-      {sample && <SampleBadge className="mt-4" />}
     </Reveal>
   );
 }
@@ -60,7 +60,6 @@ function BlockView({ block: b, bg }: { block: Block; bg: string }) {
             <Reveal delay={0.1}>
               {b.eyebrow && <Eyebrow>{b.eyebrow}</Eyebrow>}
               <h2 className="mt-4">{b.heading}</h2>
-              {b.sample && <SampleBadge className="mt-4" />}
               <div className="mt-6 space-y-4 text-lg text-muted">{b.body.map((p, k) => <p key={k}>{p}</p>)}</div>
             </Reveal>
           </Container>
@@ -129,6 +128,7 @@ function BlockView({ block: b, bg }: { block: Block; bg: string }) {
         </Section>
       );
     case "people":
+      if (b.items.length === 0) return null;
       return (
         <Section className={bg}>
           <Container>
@@ -137,13 +137,19 @@ function BlockView({ block: b, bg }: { block: Block; bg: string }) {
               {b.items.map((p, k) => (
                 <StaggerItem key={k}>
                   <article className="group h-full overflow-hidden rounded-[var(--radius-card)] border border-line bg-white text-center transition-all duration-500 hover:-translate-y-1 hover:shadow-[var(--shadow-lift)]">
-                    <div className="grid aspect-square place-items-center bg-gradient-to-br from-primary/5 to-accent/15">
-                      <UserRound className="size-16 text-primary/30" aria-hidden />
-                    </div>
+                    {p.photo ? (
+                      <div className="relative aspect-square overflow-hidden bg-bg">
+                        <Image src={p.photo} alt={p.name || p.role} fill sizes="(min-width:1024px) 25vw, 50vw" className="object-cover" />
+                      </div>
+                    ) : (
+                      <div className="grid aspect-square place-items-center bg-gradient-to-br from-primary/5 to-accent/15">
+                        <UserRound className="size-16 text-primary/30" aria-hidden />
+                      </div>
+                    )}
                     <div className="p-4 sm:p-5">
-                      <h3 className="text-base sm:text-lg">Name to be confirmed</h3>
-                      <p className="mt-1 text-sm text-muted">{p.role}</p>
-                      <SampleBadge className="mt-3" />
+                      {p.name && <h3 className="text-base sm:text-lg">{p.name}</h3>}
+                      <p className={p.name ? "mt-1 text-sm font-medium text-accent-600" : "font-semibold text-primary"}>{p.role}</p>
+                      {p.bio && <p className="mt-2 text-xs text-muted">{p.bio}</p>}
                     </div>
                   </article>
                 </StaggerItem>
@@ -159,7 +165,7 @@ function BlockView({ block: b, bg }: { block: Block; bg: string }) {
             <Reveal>
               <span className="font-[family-name:var(--font-heading)] text-7xl leading-none text-accent" aria-hidden>“</span>
               <blockquote className="font-[family-name:var(--font-heading)] text-2xl font-medium leading-relaxed text-white md:text-3xl">{b.quote}</blockquote>
-              <p className="mt-6 text-white/70">— {b.author} {b.sample && <SampleBadge className="ml-2" />}</p>
+              {b.author && <p className="mt-6 text-white/70">— {b.author}</p>}
             </Reveal>
           </Container>
         </Section>
@@ -221,6 +227,18 @@ function BlockView({ block: b, bg }: { block: Block; bg: string }) {
           </Container>
         </Section>
       );
+    case "prose":
+      return (
+        <Section className={bg}>
+          <Container className="max-w-3xl space-y-4">
+            {b.eyebrow && <Eyebrow>{b.eyebrow}</Eyebrow>}
+            {b.heading && <h2 className="text-2xl text-primary md:text-3xl">{b.heading}</h2>}
+            <div className="space-y-4 whitespace-pre-line text-base leading-relaxed text-muted md:text-lg">
+              {b.body.map((p, k) => <p key={k}>{p}</p>)}
+            </div>
+          </Container>
+        </Section>
+      );
     case "cta":
       return (
         <Section className={bg}>
@@ -231,8 +249,8 @@ function BlockView({ block: b, bg }: { block: Block; bg: string }) {
                 <p className="mt-2 max-w-xl text-white/75">{b.text}</p>
               </div>
               <div className="flex flex-col gap-3 xs:flex-row">
-                <ButtonLink href="/admissions/apply" variant="gold">Apply Now <ArrowRight className="size-4" /></ButtonLink>
-                <ButtonLink href="/contact" variant="ghostLight">Contact Us</ButtonLink>
+                <ButtonLink href={b.primaryHref || "/admissions/apply"} variant="gold">{b.primaryLabel || "Apply Now"} <ArrowRight className="size-4" /></ButtonLink>
+                <ButtonLink href={b.secondaryHref || "/contact"} variant="ghostLight">{b.secondaryLabel || "Contact Us"}</ButtonLink>
               </div>
             </Reveal>
           </Container>

@@ -2,24 +2,25 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageHero } from "@/components/shared/page-hero";
 import { Blocks } from "@/components/shared/blocks";
-import { admissionsPages } from "@/data/admissions";
+import { buildPageMetadata, getWebsiteSettings } from "@/lib/data/public";
+import { resolveSitePage } from "@/lib/site-content";
 
-export function generateStaticParams() {
-  return Object.keys(admissionsPages)
-    .filter((slug) => slug !== "")
-    .map((slug) => ({ slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const page = admissionsPages[slug];
+  const route = `/admissions/${slug}`;
+  const settings = await getWebsiteSettings();
+  const page = resolveSitePage(settings.homepage_config, route);
   if (!page) return {};
-  return { title: page.title, description: page.description };
+  return buildPageMetadata(route, page.title, page.description, page.image);
 }
 
 export default async function AdmissionsSubPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const page = admissionsPages[slug];
+  const route = `/admissions/${slug}`;
+  const settings = await getWebsiteSettings();
+  const page = resolveSitePage(settings.homepage_config, route);
   if (!page) notFound();
 
   return (

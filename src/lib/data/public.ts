@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { siteConfig } from "@/lib/site-config";
 
@@ -42,6 +43,7 @@ export type WebsiteSettings = {
   homepage_config: Record<string, unknown>;
   maintenance_mode: boolean;
   maintenance_message: string;
+  error_pages: { title_404?: string; message_404?: string };
 };
 
 export type PublicAnnouncement = {
@@ -122,6 +124,41 @@ export type PublicDownload = {
   created_at: string;
 };
 
+export type PublicFaq = {
+  id: string;
+  question: string;
+  answer: string;
+  category: string;
+  sort_order: number;
+};
+
+export type PublicTestimonial = {
+  id: string;
+  author_name: string;
+  author_role: string;
+  quote: string;
+  photo_url: string | null;
+  is_featured: boolean;
+  sort_order: number;
+};
+
+export type PublicCalendarItem = {
+  id: string;
+  title: string;
+  category: "term" | "exam" | "pta" | "holiday" | "activity";
+  starts_at: string;
+  ends_at: string | null;
+  description: string | null;
+};
+
+export type PublicSeoPage = {
+  route_path: string;
+  title: string;
+  meta_description: string | null;
+  og_image: string | null;
+  no_index: boolean;
+};
+
 const DEFAULT_SETTINGS: WebsiteSettings = {
   id: 1,
   school_name: siteConfig.name,
@@ -140,6 +177,7 @@ const DEFAULT_SETTINGS: WebsiteSettings = {
   homepage_config: {},
   maintenance_mode: false,
   maintenance_message: "",
+  error_pages: {},
 };
 
 export function resolveMediaUrl(pathOrUrl: string | null | undefined): string {
@@ -181,6 +219,7 @@ export async function getWebsiteSettings(): Promise<WebsiteSettings> {
     homepage_config: (data.homepage_config as Record<string, unknown>) ?? {},
     maintenance_mode: Boolean(data.maintenance_mode),
     maintenance_message: data.maintenance_message || "",
+    error_pages: (data.error_pages as { title_404?: string; message_404?: string }) ?? {},
   };
 }
 
@@ -425,4 +464,89 @@ export async function getPublicDownloads(): Promise<PublicDownload[]> {
     ...row,
     file_path: resolveMediaUrl(row.file_path),
   }));
+}
+
+export async function getPublishedFaqs(): Promise<PublicFaq[]> {
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return [];
+
+  const { data, error } = await supabase
+    .from("faqs")
+    .select("id, question, answer, category, sort_order")
+    .eq("is_published", true)
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true });
+
+  if (error || !data) return [];
+  return data;
+}
+
+export async function getPublishedTestimonials(): Promise<PublicTestimonial[]> {
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return [];
+
+  const { data, error } = await supabase
+    .from("testimonials")
+    .select("id, author_name, author_role, quote, photo_url, is_featured, sort_order")
+    .eq("is_published", true)
+    .order("is_featured", { ascending: false })
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: false });
+
+  if (error || !data) return [];
+  return data.map((row) => ({
+    ...row,
+    photo_url: row.photo_url ? resolveMediaUrl(row.photo_url) : null,
+  }));
+}
+
+export async function getPublishedCalendarItems(): Promise<PublicCalendarItem[]> {
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return [];
+
+  const { data, error } = await supabase
+    .from("academic_calendar_items")
+    .select("id, title, category, starts_at, ends_at, description")
+    .eq("is_published", true)
+    .order("starts_at", { ascending: true });
+
+  if (error || !data) return [];
+  return data as PublicCalendarItem[];
+}
+
+export async function getPageSeo(routePath: string): Promise<PublicSeoPage | null> {
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return null;
+
+  const normalized = routePath.startsWith("/") ? routePath : `/${routePath}`;
+  const { data, error } = await supabase
+    .from("seo_pages")
+    .select("route_path, title, meta_description, og_image, no_index")
+    .eq("route_path", normalized)
+    .maybeSingle();
+
+  if (error || !data) return null;
+  return {
+    ...data,
+    og_image: data.og_image ? resolveMediaUrl(data.og_image) : null,
+  };
+}
+
+export async function buildPageMetadata(
+  routePath: string,
+  fallbackTitle: string,
+  fallbackDescription?: string,
+  fallbackImage?: string,
+): Promise<Metadata> {
+  const seo = await getPageSeo(routePath);
+  const title = seo?.title || fallbackTitle;
+  const description = seo?.meta_description || fallbackDescription;
+  const ogImg = seo?.og_image || fallbackImage;
+
+  return {
+    title,
+    description,
+    robots: seo?.no_index ? { index: false, follow: false } : undefined,
+    openGraph: ogImg ? { title, description, images: [{ url: ogImg }] } : { title, description },
+  };
 }

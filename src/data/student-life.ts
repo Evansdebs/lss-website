@@ -60,8 +60,8 @@ export const studentLifePages: Record<string, ContentPage> = {
       {
         type: "list",
         eyebrow: "Programmes",
-        heading: "Sporting activities (sample)",
-        items: ["Football & Athletics", "Basketball & Volleyball", "Table Tennis & Badminton", "Swimming (where available)", "Annual Inter-House Sports Day", "Inter-School Competitions"],
+        heading: "Sporting activities",
+        items: ["Football & Athletics", "Basketball & Volleyball", "Table Tennis & Badminton", "Indoor & Outdoor Games", "Annual Inter-House Sports Day", "Inter-School Competitions"],
       },
       cta,
     ],
@@ -74,7 +74,7 @@ export const studentLifePages: Record<string, ContentPage> = {
     blocks: [
       {
         type: "cards",
-        eyebrow: "Sample Clubs",
+        eyebrow: "Clubs",
         heading: "Something for every curiosity",
         items: [
           { title: "Coding & Robotics", text: "Problem-solving, digital design, and basic programming.", icon: "Lightbulb" },
@@ -114,7 +114,7 @@ export const studentLifePages: Record<string, ContentPage> = {
     blocks: [
       {
         type: "cards",
-        heading: "Memorable educational visits (sample)",
+        heading: "Memorable educational visits",
         items: [
           { title: "Museums & Heritage Sites", text: "Exploring Ghanaian history and culture first-hand.", icon: "Globe" },
           { title: "Science & Nature Centres", text: "Botanical gardens, wildlife reserves, and tech hubs.", icon: "FlaskConical" },

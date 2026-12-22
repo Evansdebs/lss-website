@@ -4,39 +4,64 @@ import { FaqAccordion } from "@/components/shared/faq-accordion";
 import { ButtonLink } from "@/components/ui/button";
 import { Container, Section, SectionHeading } from "@/components/ui/primitives";
 import { admissionFaqs } from "@/data/admissions";
-import { IMAGES } from "@/data/home";
+import { buildPageMetadata, getPublishedFaqs, getWebsiteSettings } from "@/lib/data/public";
+import { resolveGlobalCopy, resolveSitePage } from "@/lib/site-content";
 
-export const metadata: Metadata = {
-  title: "Admissions FAQs",
-  description: "Frequently asked questions about applying to our school.",
-};
+export const dynamic = "force-dynamic";
 
-export default function AdmissionsFaqPage() {
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getWebsiteSettings();
+  const page = resolveSitePage(settings.homepage_config, "/admissions/faq")!;
+  return buildPageMetadata("/admissions/faq", page.title, page.description, page.image);
+}
+
+export default async function AdmissionsFaqPage() {
+  const [settings, dbFaqs] = await Promise.all([getWebsiteSettings(), getPublishedFaqs()]);
+  const page = resolveSitePage(settings.homepage_config, "/admissions/faq")!;
+  const globalCopy = resolveGlobalCopy(settings.homepage_config);
+
+  const items =
+    dbFaqs.length > 0
+      ? dbFaqs.map((f) => ({ q: f.question, a: f.answer }))
+      : admissionFaqs;
+
   return (
     <main id="main">
       <PageHero
-        title="Frequently Asked Questions"
-        description="Answers to the most common questions from prospective parents and guardians."
-        image={IMAGES.friends}
-        eyebrow="Admissions Help"
+        title={page.title}
+        description={page.description}
+        image={page.image}
+        eyebrow={page.eyebrow}
         crumbs={[
           { label: "Home", href: "/" },
           { label: "Admissions", href: "/admissions" },
-          { label: "FAQs" },
+          { label: page.title },
         ]}
       />
       <Section>
         <Container className="max-w-3xl">
-          <SectionHeading align="center" eyebrow="Questions & Answers" title="Everything parents ask" />
+          <SectionHeading
+            align="center"
+            eyebrow={globalCopy.faq_section_eyebrow}
+            title={globalCopy.faq_section_title}
+          />
           <div className="mt-10">
-            <FaqAccordion items={admissionFaqs} />
+            <FaqAccordion items={items} />
           </div>
           <div className="mt-12 rounded-[var(--radius-card)] bg-primary p-8 text-center text-white">
-            <h2 className="text-2xl text-white">Still have questions?</h2>
-            <p className="mt-2 text-white/75">Our admissions team is happy to help.</p>
+            <h2 className="text-2xl text-white">{globalCopy.faq_cta_heading}</h2>
+            <p className="mt-2 text-white/75">{globalCopy.faq_cta_text}</p>
             <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-              <ButtonLink href="/contact" variant="gold">Contact Us</ButtonLink>
-              <ButtonLink href="/admissions/apply" variant="ghostLight">Apply Online</ButtonLink>
+              {globalCopy.faq_cta_btn1_label && (
+                <ButtonLink href={globalCopy.faq_cta_btn1_href || "/contact"} variant="gold">
+                  {globalCopy.faq_cta_btn1_label}
+                </ButtonLink>
+              )}
+              {globalCopy.faq_cta_btn2_label && (
+                <ButtonLink href={globalCopy.faq_cta_btn2_href || "/admissions/apply"} variant="ghostLight">
+                  {globalCopy.faq_cta_btn2_label}
+                </ButtonLink>
+              )}
             </div>
           </div>
         </Container>

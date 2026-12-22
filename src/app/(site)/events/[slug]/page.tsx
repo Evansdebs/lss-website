@@ -8,7 +8,7 @@ import { Breadcrumbs, Container, Section } from "@/components/ui/primitives";
 import { ButtonLink } from "@/components/ui/button";
 import { getEventBySlug, resolveMediaUrl } from "@/lib/data/public";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;

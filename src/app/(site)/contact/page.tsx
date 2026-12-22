@@ -3,36 +3,39 @@ import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { PageHero } from "@/components/shared/page-hero";
 import { ContactForm } from "@/components/forms/contact-form";
 import { Container, Section } from "@/components/ui/primitives";
-import { getWebsiteSettings } from "@/lib/data/public";
-import { IMAGES } from "@/data/home";
+import { buildPageMetadata, getWebsiteSettings } from "@/lib/data/public";
+import { resolveGlobalCopy, resolveSitePage } from "@/lib/site-content";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Contact Us",
-  description: "Get in touch with our school office, book a campus visit, or send an enquiry.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getWebsiteSettings();
+  const page = resolveSitePage(settings.homepage_config, "/contact")!;
+  return buildPageMetadata("/contact", page.title, page.description, page.image);
+}
 
 export default async function ContactPage() {
   const settings = await getWebsiteSettings();
+  const page = resolveSitePage(settings.homepage_config, "/contact")!;
+  const globalCopy = resolveGlobalCopy(settings.homepage_config);
   const wa = settings.whatsapp || "";
   const whatsappHref = wa ? `https://wa.me/${wa.replace(/\D/g, "")}` : "https://wa.me/";
 
   return (
     <main id="main">
       <PageHero
-        title="Contact Us"
-        description="We are here to answer your questions, arrange campus visits, and support your family."
-        image={IMAGES.hero}
-        eyebrow="Get in Touch"
-        crumbs={[{ label: "Home", href: "/" }, { label: "Contact" }]}
+        title={page.title}
+        description={page.description}
+        image={page.image}
+        eyebrow={page.eyebrow}
+        crumbs={[{ label: "Home", href: "/" }, { label: page.title }]}
       />
 
       <Section>
         <Container className="grid gap-10 lg:grid-cols-12">
           <div className="space-y-6 lg:col-span-5">
             <div className="rounded-[var(--radius-card)] border border-line bg-white p-6 shadow-[var(--shadow-soft)] sm:p-8">
-              <h2 className="text-2xl">School Office</h2>
+              <h2 className="text-2xl">{globalCopy.contact_office_heading}</h2>
               <address className="mt-6 space-y-5 not-italic text-ink">
                 <div className="flex gap-3">
                   <MapPin className="mt-1 size-5 shrink-0 text-accent-600" aria-hidden />
@@ -75,14 +78,17 @@ export default async function ContactPage() {
                   rel="noopener noreferrer"
                   className="mt-7 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-emerald-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-emerald-700"
                 >
-                  <MessageCircle className="size-4" aria-hidden /> Chat on WhatsApp
+                  <MessageCircle className="size-4" aria-hidden /> {globalCopy.contact_whatsapp_label}
                 </a>
               )}
             </div>
           </div>
 
           <div className="lg:col-span-7">
-            <ContactForm />
+            <ContactForm
+              heading={globalCopy.contact_form_heading}
+              subtitle={globalCopy.contact_form_subtitle}
+            />
           </div>
         </Container>
       </Section>

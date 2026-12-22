@@ -4,23 +4,29 @@ import { ArrowRight, Download } from "lucide-react";
 import { PageHero } from "@/components/shared/page-hero";
 import { Blocks } from "@/components/shared/blocks";
 import { Badge, Container, Section, SectionHeading } from "@/components/ui/primitives";
-import { academicPages } from "@/data/academics";
-import { getPublicDownloads, getPublishedProgrammes } from "@/lib/data/public";
+import {
+  buildPageMetadata,
+  getPublicDownloads,
+  getPublishedProgrammes,
+  getWebsiteSettings,
+} from "@/lib/data/public";
+import { resolveSitePage } from "@/lib/site-content";
 
 export const dynamic = "force-dynamic";
 
-const page = academicPages[""];
-
-export const metadata: Metadata = {
-  title: page.title,
-  description: page.description,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getWebsiteSettings();
+  const page = resolveSitePage(settings.homepage_config, "/academics")!;
+  return buildPageMetadata("/academics", page.title, page.description, page.image);
+}
 
 export default async function AcademicsPage() {
-  const [programmes, downloads] = await Promise.all([
+  const [settings, programmes, downloads] = await Promise.all([
+    getWebsiteSettings(),
     getPublishedProgrammes(),
     getPublicDownloads(),
   ]);
+  const page = resolveSitePage(settings.homepage_config, "/academics")!;
 
   return (
     <main id="main">
@@ -29,7 +35,7 @@ export default async function AcademicsPage() {
         description={page.description}
         image={page.image}
         eyebrow={page.eyebrow}
-        crumbs={[{ label: "Home", href: "/" }, { label: "Academics" }]}
+        crumbs={[{ label: "Home", href: "/" }, { label: page.title }]}
       />
 
       {programmes.length > 0 && (
