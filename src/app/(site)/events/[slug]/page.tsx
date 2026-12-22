@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarDays, Clock, MapPin } from "lucide-react";
 import { format } from "date-fns";
 import { Breadcrumbs, Container, Section } from "@/components/ui/primitives";
 import { ButtonLink } from "@/components/ui/button";
+import { SmartImage } from "@/components/ui/smart-image";
 import { getEventBySlug, resolveMediaUrl } from "@/lib/data/public";
 
 export const dynamic = "force-dynamic";
@@ -44,9 +44,16 @@ export default async function EventDetailPage({ params }: { params: Promise<{ sl
       <Section className="bg-white">
         <Container className="max-w-4xl">
           {cover && (
-            <div className="relative aspect-[16/9] overflow-hidden rounded-[var(--radius-media)] shadow-[var(--shadow-card)]">
-              <Image src={cover} alt={ev.title} fill priority unoptimized sizes="(min-width:1024px) 896px, 100vw" className="object-cover" />
-            </div>
+            <SmartImage
+              src={cover}
+              alt={ev.title}
+              fill
+              priority
+              unoptimized
+              sizes="(min-width:1024px) 896px, 100vw"
+              applyContainerSizing
+              wrapperClassName="aspect-[16/9] rounded-[var(--radius-media)] shadow-[var(--shadow-card)]"
+            />
           )}
           <div className="mt-10 space-y-5 whitespace-pre-line text-lg leading-relaxed text-ink">
             {paragraphs.map((p, i) => <p key={i}>{p}</p>)}

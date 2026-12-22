@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight, ArrowUpRight, Building2, CalendarDays, GraduationCap, MapPin,
@@ -9,7 +8,9 @@ import { Reveal, Stagger, StaggerItem } from "@/components/animations/reveal";
 import { CountUp } from "@/components/animations/count-up";
 import { ButtonLink } from "@/components/ui/button";
 import { Badge, Container, Eyebrow, Section, SectionHeading } from "@/components/ui/primitives";
+import { SmartImage } from "@/components/ui/smart-image";
 import { IMAGES, programmes as fallbackProgrammes } from "@/data/home";
+import { parseImageStyle } from "@/lib/image-style";
 import type {
   PublicEvent, PublicNewsArticle, PublicProgramme, PublicTestimonial, SchoolStat, WebsiteSettings,
 } from "@/lib/data/public";
@@ -26,6 +27,7 @@ export function Welcome({ settings }: { settings?: WebsiteSettings }) {
   const headteacherName = info?.headteacher_name || "Headteacher";
   const headteacherTitle = info?.headteacher_title || "Headteacher";
   const headteacherPhoto = info?.headteacher_photo || IMAGES.student;
+  const htStyle = parseImageStyle(headteacherPhoto);
   const headteacherMessage =
     info?.headteacher_message ||
     "Education is not only about knowledge — it is about character, curiosity and the courage to make a difference.";
@@ -37,13 +39,21 @@ export function Welcome({ settings }: { settings?: WebsiteSettings }) {
     <Section className="bg-white">
       <Container className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
         <Reveal className="relative order-2 lg:order-1">
-          <div className="relative aspect-[4/5] overflow-hidden rounded-[var(--radius-media)] sm:aspect-[5/4] lg:aspect-[4/5]">
-            <Image src={hc.welcome_image || IMAGES.learning} alt="Learning at our school" fill sizes="(min-width:1024px) 50vw, 100vw" className="object-cover" />
-          </div>
+          <SmartImage
+            src={hc.welcome_image || IMAGES.learning}
+            alt="Learning at our school"
+            fill
+            sizes="(min-width:1024px) 50vw, 100vw"
+            applyContainerSizing
+            wrapperClassName="aspect-[4/5] rounded-[var(--radius-media)] sm:aspect-[5/4] lg:aspect-[4/5]"
+          />
           <div className="absolute -bottom-6 right-4 w-56 rounded-2xl border border-line bg-white p-4 shadow-[var(--shadow-lift)] sm:right-8 sm:w-64">
             <div className="flex items-center gap-3">
-              <div className="relative size-14 shrink-0 overflow-hidden rounded-full ring-2 ring-accent">
-                <Image src={headteacherPhoto} alt={headteacherName} fill sizes="56px" className="object-cover" />
+              <div
+                className="relative size-14 shrink-0 overflow-hidden rounded-full ring-2 ring-accent"
+                style={htStyle.heightPx > 0 ? { width: `${htStyle.heightPx}px`, height: `${htStyle.heightPx}px` } : undefined}
+              >
+                <SmartImage src={headteacherPhoto} alt={headteacherName} fill sizes="96px" />
               </div>
               <div>
                 <p className="font-[family-name:var(--font-heading)] font-bold text-primary">{headteacherName}</p>
@@ -145,22 +155,32 @@ export function Programmes({
           )}
         </div>
         <Stagger className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-6">
-          {items.map((p, i) => (
-            <StaggerItem key={p.title} className={items.length === 4 ? "lg:col-span-3" : i < 2 ? "lg:col-span-3" : "lg:col-span-2"}>
-              <Link href={p.href} className="group relative block aspect-[4/5] overflow-hidden rounded-[var(--radius-media)] sm:aspect-[4/5] lg:aspect-auto lg:h-[26rem]">
-                <Image src={p.image} alt={`${p.title} learners`} fill sizes="(min-width:1024px) 40vw, (min-width:640px) 50vw, 100vw" className="object-cover transition-transform duration-700 ease-[var(--ease-premium)] group-hover:scale-105" />
-                <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-primary-900/90 via-primary-900/30 to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 p-6">
-                  <Badge tone="gold">{p.ages}</Badge>
-                  <h3 className="mt-3 text-2xl text-white">{p.title}</h3>
-                  <p className="mt-1 line-clamp-2 text-white/75">{p.text}</p>
-                </div>
-                <span className="absolute right-5 top-5 grid size-11 place-items-center rounded-full bg-white/15 text-white backdrop-blur-md transition-all duration-500 group-hover:rotate-45 group-hover:bg-accent group-hover:text-primary">
-                  <ArrowUpRight className="size-5" aria-hidden />
-                </span>
-              </Link>
-            </StaggerItem>
-          ))}
+          {items.map((p, i) => {
+            const ps = parseImageStyle(p.image);
+            return (
+              <StaggerItem key={p.title} className={items.length === 4 ? "lg:col-span-3" : i < 2 ? "lg:col-span-3" : "lg:col-span-2"}>
+                <Link
+                  href={p.href}
+                  className="group relative block aspect-[4/5] overflow-hidden rounded-[var(--radius-media)] sm:aspect-[4/5] lg:aspect-auto lg:h-[26rem]"
+                  style={{
+                    ...(ps.widthPct < 100 ? { width: `${ps.widthPct}%`, marginInline: "auto" } : {}),
+                    ...(ps.heightPx > 0 ? { height: `${ps.heightPx}px`, aspectRatio: "auto" } : {}),
+                  }}
+                >
+                  <SmartImage src={p.image} alt={`${p.title} learners`} fill sizes="(min-width:1024px) 40vw, (min-width:640px) 50vw, 100vw" className="transition-transform duration-700 ease-[var(--ease-premium)] group-hover:scale-105" />
+                  <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-primary-900/90 via-primary-900/30 to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 p-6">
+                    <Badge tone="gold">{p.ages}</Badge>
+                    <h3 className="mt-3 text-2xl text-white">{p.title}</h3>
+                    <p className="mt-1 line-clamp-2 text-white/75">{p.text}</p>
+                  </div>
+                  <span className="absolute right-5 top-5 grid size-11 place-items-center rounded-full bg-white/15 text-white backdrop-blur-md transition-all duration-500 group-hover:rotate-45 group-hover:bg-accent group-hover:text-primary">
+                    <ArrowUpRight className="size-5" aria-hidden />
+                  </span>
+                </Link>
+              </StaggerItem>
+            );
+          })}
         </Stagger>
       </Container>
     </Section>
@@ -197,20 +217,29 @@ export function Facilities({ config }: { config?: FullHomepageConfig }) {
           <SectionHeading align="center" eyebrow={hc.facilities_eyebrow} title={hc.facilities_title} />
         </Reveal>
         <Stagger className="mt-12 grid auto-rows-[16rem] gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:auto-rows-[15rem]">
-          {hc.facilities_items.map((f, i) => (
-            <StaggerItem key={`${f.title}-${i}`} className={i === 0 ? "sm:col-span-2 lg:row-span-2" : i === 3 ? "lg:col-span-2" : ""}>
-              <figure className="group relative h-full overflow-hidden rounded-[var(--radius-card)]">
-                <Image src={f.image || IMAGES.classroom} alt={f.title} fill sizes="(min-width:1024px) 50vw, (min-width:640px) 50vw, 100vw" className="object-cover transition-transform duration-700 ease-[var(--ease-premium)] group-hover:scale-110" />
-                <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-primary-900/85 via-primary-900/10 to-transparent transition-opacity duration-500" />
-                <figcaption className="absolute inset-x-0 bottom-0 p-5">
-                  <h3 className="text-lg text-white md:text-xl">{f.title}</h3>
-                  <p className="mt-1 max-h-0 overflow-hidden text-sm text-white/80 opacity-0 transition-all duration-500 group-hover:max-h-12 group-hover:opacity-100 max-lg:max-h-12 max-lg:opacity-100">
-                    {f.text}
-                  </p>
-                </figcaption>
-              </figure>
-            </StaggerItem>
-          ))}
+          {hc.facilities_items.map((f, i) => {
+            const fs = parseImageStyle(f.image || IMAGES.classroom);
+            return (
+              <StaggerItem key={`${f.title}-${i}`} className={i === 0 ? "sm:col-span-2 lg:row-span-2" : i === 3 ? "lg:col-span-2" : ""}>
+                <figure
+                  className="group relative h-full overflow-hidden rounded-[var(--radius-card)]"
+                  style={{
+                    ...(fs.widthPct < 100 ? { width: `${fs.widthPct}%`, marginInline: "auto" } : {}),
+                    ...(fs.heightPx > 0 ? { height: `${fs.heightPx}px` } : {}),
+                  }}
+                >
+                  <SmartImage src={f.image || IMAGES.classroom} alt={f.title} fill sizes="(min-width:1024px) 50vw, (min-width:640px) 50vw, 100vw" className="transition-transform duration-700 ease-[var(--ease-premium)] group-hover:scale-110" />
+                  <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-primary-900/85 via-primary-900/10 to-transparent transition-opacity duration-500" />
+                  <figcaption className="absolute inset-x-0 bottom-0 p-5">
+                    <h3 className="text-lg text-white md:text-xl">{f.title}</h3>
+                    <p className="mt-1 max-h-0 overflow-hidden text-sm text-white/80 opacity-0 transition-all duration-500 group-hover:max-h-12 group-hover:opacity-100 max-lg:max-h-12 max-lg:opacity-100">
+                      {f.text}
+                    </p>
+                  </figcaption>
+                </figure>
+              </StaggerItem>
+            );
+          })}
         </Stagger>
         {hc.facilities_cta_label && (
           <div className="mt-10 text-center">
@@ -242,18 +271,28 @@ export function StudentLife({ config }: { config?: FullHomepageConfig }) {
           )}
         </Reveal>
         <Stagger className="grid grid-cols-2 gap-3 sm:gap-4 lg:col-span-8 lg:grid-cols-3">
-          {hc.student_life_items.map((s, i) => (
-            <StaggerItem key={`${s.title}-${i}`} className={i % 3 === 1 ? "lg:translate-y-10" : ""}>
-              <Link href={s.href || "/student-life"} className="group relative block aspect-[3/4] overflow-hidden rounded-[var(--radius-card)]">
-                <Image src={s.image || IMAGES.sports} alt={s.title} fill sizes="(min-width:1024px) 22vw, 50vw" className="object-cover transition-transform duration-700 group-hover:scale-110" />
-                <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-primary-900/80 to-transparent" />
-                <h3 className="absolute inset-x-0 bottom-0 flex items-center justify-between p-4 text-base text-white sm:text-lg">
-                  {s.title}
-                  <ArrowUpRight className="size-4 opacity-0 transition-opacity group-hover:opacity-100" aria-hidden />
-                </h3>
-              </Link>
-            </StaggerItem>
-          ))}
+          {hc.student_life_items.map((s, i) => {
+            const ss = parseImageStyle(s.image || IMAGES.sports);
+            return (
+              <StaggerItem key={`${s.title}-${i}`} className={i % 3 === 1 ? "lg:translate-y-10" : ""}>
+                <Link
+                  href={s.href || "/student-life"}
+                  className="group relative block aspect-[3/4] overflow-hidden rounded-[var(--radius-card)]"
+                  style={{
+                    ...(ss.widthPct < 100 ? { width: `${ss.widthPct}%`, marginInline: "auto" } : {}),
+                    ...(ss.heightPx > 0 ? { height: `${ss.heightPx}px`, aspectRatio: "auto" } : {}),
+                  }}
+                >
+                  <SmartImage src={s.image || IMAGES.sports} alt={s.title} fill sizes="(min-width:1024px) 22vw, 50vw" className="transition-transform duration-700 group-hover:scale-110" />
+                  <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-primary-900/80 to-transparent" />
+                  <h3 className="absolute inset-x-0 bottom-0 flex items-center justify-between p-4 text-base text-white sm:text-lg">
+                    {s.title}
+                    <ArrowUpRight className="size-4 opacity-0 transition-opacity group-hover:opacity-100" aria-hidden />
+                  </h3>
+                </Link>
+              </StaggerItem>
+            );
+          })}
         </Stagger>
       </Container>
     </Section>
@@ -280,9 +319,15 @@ export function LatestNews({ articles = [], config }: { articles?: PublicNewsArt
         <div className="mt-12 grid gap-6 lg:grid-cols-2">
           <Reveal>
             <Link href={`/news/${lead.slug}`} className="group block h-full overflow-hidden rounded-[var(--radius-media)] border border-line bg-white transition-shadow hover:shadow-[var(--shadow-lift)]">
-              <div className="relative aspect-[16/10] overflow-hidden">
-                <Image src={lead.cover_image || IMAGES.science} alt={lead.title} fill sizes="(min-width:1024px) 50vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
-              </div>
+              <SmartImage
+                src={lead.cover_image || IMAGES.science}
+                alt={lead.title}
+                fill
+                sizes="(min-width:1024px) 50vw, 100vw"
+                applyContainerSizing
+                wrapperClassName="aspect-[16/10]"
+                className="transition-transform duration-700 group-hover:scale-105"
+              />
               <div className="p-6 md:p-8">
                 <NewsMeta category={lead.category_name} date={lead.published_at} />
                 <h3 className="mt-3 text-2xl transition-colors group-hover:text-accent-600">{lead.title}</h3>
@@ -294,9 +339,15 @@ export function LatestNews({ articles = [], config }: { articles?: PublicNewsArt
             {rest.map((n, i) => (
               <Reveal key={n.slug} delay={0.1 * (i + 1)}>
                 <Link href={`/news/${n.slug}`} className="group grid h-full overflow-hidden rounded-[var(--radius-card)] border border-line bg-white transition-shadow hover:shadow-[var(--shadow-lift)] sm:grid-cols-5">
-                  <div className="relative aspect-[16/10] overflow-hidden sm:col-span-2 sm:aspect-auto">
-                    <Image src={n.cover_image || IMAGES.classroom} alt={n.title} fill sizes="(min-width:640px) 20vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
-                  </div>
+                  <SmartImage
+                    src={n.cover_image || IMAGES.classroom}
+                    alt={n.title}
+                    fill
+                    sizes="(min-width:640px) 20vw, 100vw"
+                    applyContainerSizing
+                    wrapperClassName="aspect-[16/10] sm:col-span-2 sm:aspect-auto"
+                    className="transition-transform duration-700 group-hover:scale-105"
+                  />
                   <div className="p-6 sm:col-span-3">
                     <NewsMeta category={n.category_name} date={n.published_at} />
                     <h3 className="mt-3 text-lg transition-colors group-hover:text-accent-600">{n.title}</h3>
@@ -345,8 +396,16 @@ export function UpcomingEvents({ events = [], config }: { events?: PublicEvent[]
             return (
               <StaggerItem key={e.slug}>
                 <article className="group relative h-full overflow-hidden rounded-[var(--radius-card)] border border-line bg-bg transition-all duration-500 hover:-translate-y-1 hover:bg-white hover:shadow-[var(--shadow-lift)]">
-                  <div className="relative aspect-[16/10] overflow-hidden">
-                    <Image src={e.cover_image || IMAGES.group} alt={e.title} fill sizes="(min-width:768px) 33vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
+                  <div className="relative">
+                    <SmartImage
+                      src={e.cover_image || IMAGES.group}
+                      alt={e.title}
+                      fill
+                      sizes="(min-width:768px) 33vw, 100vw"
+                      applyContainerSizing
+                      wrapperClassName="aspect-[16/10]"
+                      className="transition-transform duration-700 group-hover:scale-105"
+                    />
                     <div className="absolute left-4 top-4 rounded-2xl bg-white px-3 py-2 text-center shadow-[var(--shadow-card)]">
                       <span className="block font-[family-name:var(--font-heading)] text-2xl font-extrabold leading-none text-primary">{format(d, "dd")}</span>
                       <span className="text-xs font-semibold uppercase text-accent-600">{format(d, "MMM")}</span>
@@ -404,9 +463,17 @@ export function TestimonialsSection({
                 </div>
                 <div className="mt-6 flex items-center gap-3 border-t border-line pt-4">
                   {t.photo_url ? (
-                    <div className="relative size-11 shrink-0 overflow-hidden rounded-full border border-line">
-                      <Image src={t.photo_url} alt={t.author_name} fill sizes="44px" className="object-cover" />
-                    </div>
+                    (() => {
+                      const ts = parseImageStyle(t.photo_url);
+                      return (
+                        <div
+                          className="relative size-11 shrink-0 overflow-hidden rounded-full border border-line"
+                          style={ts.heightPx > 0 ? { width: `${ts.heightPx}px`, height: `${ts.heightPx}px` } : undefined}
+                        >
+                          <SmartImage src={t.photo_url} alt={t.author_name} fill sizes="88px" />
+                        </div>
+                      );
+                    })()
                   ) : (
                     <div className="grid size-11 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
                       <UserRound className="size-5" aria-hidden />
@@ -428,11 +495,15 @@ export function TestimonialsSection({
 
 export function AdmissionCTA({ config }: { config?: FullHomepageConfig }) {
   const hc = config ?? resolveHomepageConfig();
+  const ctaStyle = parseImageStyle(hc.cta_image || IMAGES.group);
   return (
     <Section>
       <Container>
-        <Reveal className="relative isolate overflow-hidden rounded-[2rem] bg-primary px-6 py-14 sm:px-12 md:py-20 lg:px-20">
-          <Image src={hc.cta_image || IMAGES.group} alt="" fill sizes="100vw" className="-z-20 object-cover opacity-25" />
+        <Reveal
+          className="relative isolate overflow-hidden rounded-[2rem] bg-primary px-6 py-14 sm:px-12 md:py-20 lg:px-20"
+          style={ctaStyle.heightPx > 0 ? { minHeight: `${ctaStyle.heightPx}px` } : undefined}
+        >
+          <SmartImage src={hc.cta_image || IMAGES.group} alt="" fill sizes="100vw" className="-z-20 opacity-25" />
           <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-primary via-primary/95 to-primary/60" />
           <div aria-hidden className="absolute -right-24 -top-24 -z-10 size-72 rounded-full border-[40px] border-accent/15" />
           <div className="grid items-center gap-10 lg:grid-cols-5">

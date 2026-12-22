@@ -5,6 +5,8 @@ import { AnimatePresence, motion } from "motion/react";
 import { ChevronLeft, ChevronRight, Play, X } from "lucide-react";
 import type { PublicGalleryItem } from "@/lib/data/public";
 import { Badge } from "@/components/ui/primitives";
+import { SmartImage } from "@/components/ui/smart-image";
+import { parseImageStyle } from "@/lib/image-style";
 import { cn } from "@/lib/utils";
 
 export function GalleryBrowser({ items }: { items: PublicGalleryItem[] }) {
@@ -102,13 +104,15 @@ export function GalleryBrowser({ items }: { items: PublicGalleryItem[] }) {
                   className="block w-full text-left focus-visible:outline-none"
                   aria-label={`View ${p.caption || p.title} in fullscreen`}
                 >
-                  <div className="relative aspect-[4/3] w-full overflow-hidden">
-                    <Image
+                  <div className="relative">
+                    <SmartImage
                       src={p.storage_path}
                       alt={p.alt_text || p.title}
                       fill
                       sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw"
-                      className="object-cover transition-transform duration-700 ease-[var(--ease-premium)] group-hover:scale-105"
+                      applyContainerSizing
+                      wrapperClassName="aspect-[4/3] w-full"
+                      className="transition-transform duration-700 ease-[var(--ease-premium)] group-hover:scale-105"
                     />
                     <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-primary-900/80 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
                     <figcaption className="absolute inset-x-0 bottom-0 p-4 text-sm text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100">
@@ -177,7 +181,7 @@ export function GalleryBrowser({ items }: { items: PublicGalleryItem[] }) {
 
             <div className="relative max-h-[80vh] w-full max-w-5xl" onClick={(e) => e.stopPropagation()}>
               <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl">
-                <Image src={activePhoto.storage_path} alt={activePhoto.alt_text || activePhoto.title} fill sizes="100vw" className="object-contain" />
+                <Image src={parseImageStyle(activePhoto.storage_path).src} alt={activePhoto.alt_text || activePhoto.title} fill sizes="100vw" className="object-contain" />
               </div>
               <p className="mt-4 text-center text-sm text-white/85">
                 {activePhoto.caption || activePhoto.title} <span className="ml-2 text-white/50">({lightboxIdx + 1} / {filtered.length})</span>

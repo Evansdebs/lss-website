@@ -1,11 +1,11 @@
 "use client";
-import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ArrowRight, CalendarDays, ChevronLeft, ChevronRight, Clock, MapPin } from "lucide-react";
 import { addMonths, eachDayOfInterval, endOfMonth, format, getDay, isSameDay, startOfMonth, subMonths } from "date-fns";
 import type { PublicEvent } from "@/lib/data/public";
 import { IMAGES } from "@/data/home";
+import { SmartImage } from "@/components/ui/smart-image";
 import { cn } from "@/lib/utils";
 
 type Tab = "upcoming" | "past" | "calendar";
@@ -105,8 +105,16 @@ export function EventsBrowser({ events }: { events: PublicEvent[] }) {
             const d = new Date(e.starts_at);
             return (
               <article key={e.slug} className="group flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-line bg-white transition-all duration-500 hover:-translate-y-1 hover:shadow-[var(--shadow-lift)]">
-                <Link href={`/events/${e.slug}`} className="relative aspect-[16/10] overflow-hidden">
-                  <Image src={e.cover_image || IMAGES.group} alt={e.title} fill sizes="(min-width:1024px) 33vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
+                <Link href={`/events/${e.slug}`} className="relative block">
+                  <SmartImage
+                    src={e.cover_image || IMAGES.group}
+                    alt={e.title}
+                    fill
+                    sizes="(min-width:1024px) 33vw, 100vw"
+                    applyContainerSizing
+                    wrapperClassName="aspect-[16/10]"
+                    className="transition-transform duration-700 group-hover:scale-105"
+                  />
                   <div className="absolute left-4 top-4 rounded-2xl bg-white px-3 py-2 text-center shadow-[var(--shadow-card)]">
                     <span className="block font-[family-name:var(--font-heading)] text-2xl font-extrabold leading-none text-primary">{format(d, "dd")}</span>
                     <span className="text-xs font-semibold uppercase text-accent-600">{format(d, "MMM")}</span>

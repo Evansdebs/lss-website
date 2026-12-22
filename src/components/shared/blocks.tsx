@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight, ArrowUpRight, Award, BookOpen, Brain, Calculator, CalendarDays, Compass, FlaskConical, Globe, GraduationCap, Handshake,
@@ -7,6 +6,7 @@ import {
 import { Reveal, Stagger, StaggerItem } from "@/components/animations/reveal";
 import { ButtonLink } from "@/components/ui/button";
 import { Badge, Container, Eyebrow, Section, SectionHeading } from "@/components/ui/primitives";
+import { SmartImage } from "@/components/ui/smart-image";
 
 export const ICONS = {
   Award, BookOpen, Brain, Calculator, CalendarDays, Compass, FlaskConical, Globe, GraduationCap, Handshake, Heart, Lightbulb,
@@ -53,9 +53,14 @@ function BlockView({ block: b, bg }: { block: Block; bg: string }) {
         <Section className={bg}>
           <Container className="grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
             <Reveal className={b.reverse ? "lg:order-2" : ""}>
-              <div className="relative aspect-[4/3] overflow-hidden rounded-[var(--radius-media)] shadow-[var(--shadow-card)]">
-                <Image src={b.image} alt={b.imageAlt} fill sizes="(min-width:1024px) 50vw, 100vw" className="object-cover" />
-              </div>
+              <SmartImage
+                src={b.image}
+                alt={b.imageAlt}
+                fill
+                sizes="(min-width:1024px) 50vw, 100vw"
+                applyContainerSizing
+                wrapperClassName="aspect-[4/3] rounded-[var(--radius-media)] shadow-[var(--shadow-card)]"
+              />
             </Reveal>
             <Reveal delay={0.1}>
               {b.eyebrow && <Eyebrow>{b.eyebrow}</Eyebrow>}
@@ -138,9 +143,14 @@ function BlockView({ block: b, bg }: { block: Block; bg: string }) {
                 <StaggerItem key={k}>
                   <article className="group h-full overflow-hidden rounded-[var(--radius-card)] border border-line bg-white text-center transition-all duration-500 hover:-translate-y-1 hover:shadow-[var(--shadow-lift)]">
                     {p.photo ? (
-                      <div className="relative aspect-square overflow-hidden bg-bg">
-                        <Image src={p.photo} alt={p.name || p.role} fill sizes="(min-width:1024px) 25vw, 50vw" className="object-cover" />
-                      </div>
+                      <SmartImage
+                        src={p.photo}
+                        alt={p.name || p.role}
+                        fill
+                        sizes="(min-width:1024px) 25vw, 50vw"
+                        applyContainerSizing
+                        wrapperClassName="aspect-square bg-bg"
+                      />
                     ) : (
                       <div className="grid aspect-square place-items-center bg-gradient-to-br from-primary/5 to-accent/15">
                         <UserRound className="size-16 text-primary/30" aria-hidden />
@@ -202,9 +212,15 @@ function BlockView({ block: b, bg }: { block: Block; bg: string }) {
               {b.items.map((l) => (
                 <StaggerItem key={l.href}>
                   <Link href={l.href} className="group block h-full overflow-hidden rounded-[var(--radius-card)] border border-line bg-white transition-all duration-500 hover:-translate-y-1 hover:shadow-[var(--shadow-lift)]">
-                    <div className="relative aspect-[16/10] overflow-hidden">
-                      <Image src={l.image} alt="" fill sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
-                    </div>
+                    <SmartImage
+                      src={l.image}
+                      alt=""
+                      fill
+                      sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw"
+                      applyContainerSizing
+                      wrapperClassName="aspect-[16/10]"
+                      className="transition-transform duration-700 group-hover:scale-105"
+                    />
                     <div className="p-6">
                       <h3 className="flex items-center justify-between gap-2 text-xl">{l.title}<ArrowUpRight className="size-5 shrink-0 text-accent-600 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden /></h3>
                       <p className="mt-2 text-muted">{l.text}</p>

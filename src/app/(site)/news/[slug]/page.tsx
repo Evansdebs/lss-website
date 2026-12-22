@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarDays } from "lucide-react";
 import { format } from "date-fns";
 import { Badge, Breadcrumbs, Container, Section } from "@/components/ui/primitives";
+import { SmartImage } from "@/components/ui/smart-image";
 import { ShareButtons } from "@/components/news/share-buttons";
 import { IMAGES } from "@/data/home";
 import { getNewsBySlug, getPublishedNews, resolveMediaUrl } from "@/lib/data/public";
@@ -45,9 +45,16 @@ export default async function NewsArticlePage({ params }: { params: Promise<{ sl
       <Section className="bg-white">
         <Container className="max-w-4xl">
           {cover && (
-            <div className="relative aspect-[16/9] overflow-hidden rounded-[var(--radius-media)] shadow-[var(--shadow-card)]">
-              <Image src={cover} alt={article.title} fill priority unoptimized sizes="(min-width:1024px) 896px, 100vw" className="object-cover" />
-            </div>
+            <SmartImage
+              src={cover}
+              alt={article.title}
+              fill
+              priority
+              unoptimized
+              sizes="(min-width:1024px) 896px, 100vw"
+              applyContainerSizing
+              wrapperClassName="aspect-[16/9] rounded-[var(--radius-media)] shadow-[var(--shadow-card)]"
+            />
           )}
 
           <div className="mt-10 space-y-5 whitespace-pre-line text-lg leading-relaxed text-ink">
@@ -70,9 +77,16 @@ export default async function NewsArticlePage({ params }: { params: Promise<{ sl
             <div className="mt-8 grid gap-6 md:grid-cols-3">
               {related.map((r) => (
                 <Link key={r.slug} href={`/news/${r.slug}`} className="group overflow-hidden rounded-[var(--radius-card)] border border-line bg-white transition hover:-translate-y-1 hover:shadow-[var(--shadow-lift)]">
-                  <div className="relative aspect-[16/10] overflow-hidden">
-                    <Image src={resolveMediaUrl(r.cover_image) || IMAGES.science} alt={r.title} fill unoptimized sizes="(min-width:768px) 33vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
-                  </div>
+                  <SmartImage
+                    src={resolveMediaUrl(r.cover_image) || IMAGES.science}
+                    alt={r.title}
+                    fill
+                    unoptimized
+                    sizes="(min-width:768px) 33vw, 100vw"
+                    applyContainerSizing
+                    wrapperClassName="aspect-[16/10]"
+                    className="transition-transform duration-700 group-hover:scale-105"
+                  />
                   <div className="p-5">
                     {r.category_name && <Badge tone="gold">{r.category_name}</Badge>}
                     <h3 className="mt-2 text-lg group-hover:text-accent-600">{r.title}</h3>

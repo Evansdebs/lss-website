@@ -1,8 +1,8 @@
 import Link from "next/link";
+import { parseImageStyle } from "@/lib/image-style";
 import { cn } from "@/lib/utils";
 import { siteConfig } from "@/lib/site-config";
 
-/** Placeholder crest — replace with the official logo (public/images/logo.svg). */
 export function Logo({
   light,
   className,
@@ -18,11 +18,42 @@ export function Logo({
 }) {
   const name = schoolName || siteConfig.name;
   const tag = tagline || siteConfig.tagline;
+  const parsed = parseImageStyle(logoUrl);
+
   return (
     <Link href="/" className={cn("group flex items-center gap-3", className)} aria-label={`${name} — home`}>
-      {logoUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={logoUrl} alt={name} className="size-10 shrink-0 rounded-xl object-cover ring-2 ring-accent/70 md:size-11" />
+      {parsed.src ? (
+        <span
+          className={cn(
+            "relative shrink-0 overflow-hidden",
+            parsed.fit === "contain" ? "rounded-lg" : "rounded-xl ring-2 ring-accent/70",
+            parsed.heightPx === 0 && (parsed.fit === "contain" ? "h-10 md:h-11" : "size-10 md:size-11"),
+          )}
+          style={
+            parsed.heightPx > 0
+              ? {
+                  height: `${parsed.heightPx}px`,
+                  width: parsed.fit === "contain" ? "auto" : `${parsed.heightPx}px`,
+                }
+              : undefined
+          }
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={parsed.src}
+            alt={name}
+            className={cn(
+              "h-full",
+              parsed.fit === "contain" ? "w-auto object-contain" : "w-full object-cover",
+            )}
+            style={{
+              objectFit: parsed.fit,
+              objectPosition: `${parsed.posX}% ${parsed.posY}%`,
+              transform: parsed.zoom !== 100 ? `scale(${parsed.zoom / 100})` : undefined,
+              transformOrigin: `${parsed.posX}% ${parsed.posY}%`,
+            }}
+          />
+        </span>
       ) : (
         <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary ring-2 ring-accent/70 transition-transform duration-500 group-hover:rotate-[-4deg] md:size-11">
           <svg viewBox="0 0 24 24" className="size-5 text-accent md:size-6" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>

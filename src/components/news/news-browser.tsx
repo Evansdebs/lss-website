@@ -1,5 +1,4 @@
 "use client";
-import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ArrowRight, Search } from "lucide-react";
@@ -7,6 +6,7 @@ import { format } from "date-fns";
 import type { NewsCategory, PublicNewsArticle } from "@/lib/data/public";
 import { IMAGES } from "@/data/home";
 import { Badge } from "@/components/ui/primitives";
+import { SmartImage } from "@/components/ui/smart-image";
 import { Input } from "@/components/ui/form-controls";
 import { cn } from "@/lib/utils";
 
@@ -92,13 +92,15 @@ export function NewsBrowser({
               key={a.slug}
               className="group flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-line bg-white transition-all duration-500 hover:-translate-y-1 hover:shadow-[var(--shadow-lift)]"
             >
-              <Link href={`/news/${a.slug}`} className="relative aspect-[16/10] overflow-hidden">
-                <Image
+              <Link href={`/news/${a.slug}`} className="relative block">
+                <SmartImage
                   src={a.cover_image || IMAGES.science}
                   alt={a.title}
                   fill
                   sizes="(min-width:1024px) 33vw, (min-width:768px) 50vw, 100vw"
-                  className="object-cover transition-transform duration-700 group-hover:scale-105"
+                  applyContainerSizing
+                  wrapperClassName="aspect-[16/10]"
+                  className="transition-transform duration-700 group-hover:scale-105"
                 />
                 {a.is_featured && (
                   <span className="absolute left-4 top-4 rounded-full bg-accent px-3 py-1 text-xs font-bold text-primary shadow">

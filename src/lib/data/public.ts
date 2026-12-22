@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { parseImageStyle } from "@/lib/image-style";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { siteConfig } from "@/lib/site-config";
 
@@ -541,7 +542,7 @@ export async function buildPageMetadata(
   const seo = await getPageSeo(routePath);
   const title = seo?.title || fallbackTitle;
   const description = seo?.meta_description || fallbackDescription;
-  const ogImg = seo?.og_image || fallbackImage;
+  const ogImg = parseImageStyle(seo?.og_image || fallbackImage).src;
 
   return {
     title,

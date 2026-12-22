@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/form-controls";
 import { AdminModal } from "@/components/admin/admin-modal";
+import { parseImageStyle } from "@/lib/image-style";
 import {
   ResourceManager, StatusPill, type FormValues, type ResourceManagerProps, type Row,
 } from "@/components/admin/resource-manager";
@@ -49,13 +50,15 @@ const Title = ({ children, sub }: { children: React.ReactNode; sub?: React.React
   </div>
 );
 
-const Thumb = ({ src }: { src: unknown }) =>
-  src ? (
+const Thumb = ({ src }: { src: unknown }) => {
+  const clean = src ? parseImageStyle(String(src)).src : "";
+  return clean ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={String(src)} alt="" className="size-10 rounded-lg border border-line object-cover" />
+    <img src={clean} alt="" className="size-10 rounded-lg border border-line object-cover" />
   ) : (
     <div className="size-10 rounded-lg border border-dashed border-line bg-bg" />
   );
+};
 
 function buildConfig(module: ContentModuleKey, categories: Category[]): Omit<ResourceManagerProps, "rows" | "toolbarExtra"> {
   switch (module) {

@@ -1,9 +1,10 @@
 "use client";
-import Image from "next/image";
 import { motion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
 import { ArrowRight, PlayCircle } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
+import { SmartImage } from "@/components/ui/smart-image";
+import { parseImageStyle } from "@/lib/image-style";
 import { resolveHomepageConfig } from "@/lib/site-content";
 import { siteConfig } from "@/lib/site-config";
 
@@ -15,15 +16,20 @@ export function Hero({ config, schoolName }: { config?: Record<string, unknown>;
   const y = useTransform(scrollYProgress, [0, 1], ["0%", "18%"]);
 
   const hc = resolveHomepageConfig(config);
+  const heroStyle = parseImageStyle(hc.hero_image);
   const eyebrow = hc.hero_eyebrow?.trim() || `Welcome to ${schoolName || siteConfig.name}`;
   const headline = hc.hero_title;
   const accentWord = hc.hero_accent_word?.trim().toLowerCase();
   const words = headline.split(" ");
 
   return (
-    <section ref={ref} className="relative isolate flex min-h-[calc(100svh-7rem)] items-end overflow-hidden bg-primary md:items-center">
+    <section
+      ref={ref}
+      className="relative isolate flex min-h-[calc(100svh-7rem)] items-end overflow-hidden bg-primary md:items-center"
+      style={heroStyle.heightPx > 0 ? { minHeight: `${heroStyle.heightPx}px` } : undefined}
+    >
       <motion.div style={{ y }} className="absolute inset-0 -z-10">
-        <Image src={hc.hero_image} alt="School campus" fill priority sizes="100vw" className="animate-slow-zoom object-cover" />
+        <SmartImage src={hc.hero_image} alt="School campus" fill priority sizes="100vw" className="animate-slow-zoom" />
       </motion.div>
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-primary-900 via-primary-900/70 to-primary-900/20 md:bg-gradient-to-r md:from-primary-900/95 md:via-primary-900/65 md:to-transparent" />
 
