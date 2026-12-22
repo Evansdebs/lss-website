@@ -104,6 +104,24 @@ export function SchoolInfoManager({ initialInfo }: { initialInfo: SchoolInfo }) 
             label="Headteacher Portrait"
             value={headteacherPhoto}
             onChange={setHeadteacherPhoto}
+            onUploaded={async (url) => {
+              setHeadteacherPhoto(url);
+              const res = await updateSchoolInfoAction({
+                mission: mission.trim(),
+                vision: vision.trim(),
+                history: history.trim(),
+                core_values: coreValuesText.split("\n").map((v) => v.trim()).filter(Boolean),
+                headteacher_name: headteacherName.trim(),
+                headteacher_title: headteacherTitle.trim(),
+                headteacher_message: headteacherMessage.trim(),
+                headteacher_photo: url.trim(),
+              });
+              if (!res.ok) toast.error(res.error);
+              else {
+                toast.success("Headteacher portrait uploaded & saved");
+                router.refresh();
+              }
+            }}
             folder="staff"
             accept="image/*"
           />

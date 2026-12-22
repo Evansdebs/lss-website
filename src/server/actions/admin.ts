@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getAdminSession, type AdminRole, type AdminSession } from "@/lib/auth/session";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { siteConfig } from "@/lib/site-config";
 import type { SchoolInfo, SchoolSocials, SchoolStat } from "@/lib/data/public";
 import { PURGEABLE_TABLES, type PurgeableTable } from "@/lib/admin/purge";
 
@@ -70,10 +71,15 @@ function revalidateAllPublic() {
 // ============================================================================
 const ALLOWED_UPLOAD_TYPES = new Set([
   "image/jpeg",
+  "image/jpg",
   "image/png",
   "image/webp",
   "image/gif",
   "image/avif",
+  "image/svg+xml",
+  "image/bmp",
+  "image/heic",
+  "image/heif",
   "application/pdf",
   "video/mp4",
   "video/webm",
@@ -81,7 +87,7 @@ const ALLOWED_UPLOAD_TYPES = new Set([
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 ]);
 
-const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB
+const MAX_UPLOAD_BYTES = 15 * 1024 * 1024; // 15 MB
 
 export async function uploadPublicMediaAction(
   formData: FormData,
@@ -97,9 +103,9 @@ export async function uploadPublicMediaAction(
     return { ok: false, error: "Please choose a file to upload." };
   }
   if (file.size > MAX_UPLOAD_BYTES) {
-    return { ok: false, error: "File exceeds the 10 MB upload limit." };
+    return { ok: false, error: "File exceeds the 15 MB upload limit." };
   }
-  if (!ALLOWED_UPLOAD_TYPES.has(file.type)) {
+  if (file.type && !ALLOWED_UPLOAD_TYPES.has(file.type) && !file.type.startsWith("image/")) {
     return {
       ok: false,
       error: "Unsupported file type. Allowed: images, PDF, MP4/WebM video, DOC/DOCX.",
@@ -110,14 +116,21 @@ export async function uploadPublicMediaAction(
   const baseName = slugify(file.name.replace(/\.[^/.]+$/, "")) || "file";
   const path = `${folder}/${Date.now()}-${baseName}.${ext}`;
 
+  const adminClient = createSupabaseAdminClient();
+  const storageClient = adminClient ?? auth.supabase;
+
+  if (adminClient) {
+    await adminClient.storage.createBucket("public-media", { public: true }).catch(() => null);
+  }
+
   const buffer = await file.arrayBuffer();
-  const { error } = await auth.supabase.storage
+  const { error } = await storageClient.storage
     .from("public-media")
-    .upload(path, buffer, { contentType: file.type, upsert: false });
+    .upload(path, buffer, { contentType: file.type || "application/octet-stream", upsert: true });
 
   if (error) return { ok: false, error: error.message };
 
-  const { data } = auth.supabase.storage.from("public-media").getPublicUrl(path);
+  const { data } = storageClient.storage.from("public-media").getPublicUrl(path);
   await logActivity(auth.supabase, auth.session.id, `Uploaded file ${file.name}`, "storage", path);
 
   return { ok: true, data: { url: data.publicUrl, path } };
@@ -703,19 +716,22 @@ export async function upsertProgrammeAction(input: {
   }
 
   if (input.image_url !== undefined) {
-    const { data: ws } = await auth.supabase
+    const db = createSupabaseAdminClient() ?? auth.supabase;
+    const { data: ws } = await db
       .from("website_settings")
-      .select("homepage_config")
+      .select("school_name, homepage_config")
       .eq("id", 1)
       .maybeSingle();
     const hc = (ws?.homepage_config as Record<string, unknown> | null) ?? {};
     const imgs = { ...((hc.programme_images ?? {}) as Record<string, string>) };
     if (input.image_url?.trim()) imgs[slug] = input.image_url.trim();
     else delete imgs[slug];
-    await auth.supabase
+    await db
       .from("website_settings")
-      .update({ homepage_config: { ...hc, programme_images: imgs } })
-      .eq("id", 1);
+      .upsert(
+        { id: 1, school_name: ws?.school_name || siteConfig.name, homepage_config: { ...hc, programme_images: imgs } },
+        { onConflict: "id" },
+      );
   }
 
   revalidatePath("/admin/programmes");
@@ -973,12 +989,20 @@ export async function updateSchoolInfoAction(schoolInfo: SchoolInfo): Promise<Ac
   const auth = await requireRole(["super_admin", "admin"]);
   if ("error" in auth) return { ok: false, error: auth.error };
 
-  const { error } = await auth.supabase
+  const db = createSupabaseAdminClient() ?? auth.supabase;
+  const { data: existing } = await db.from("website_settings").select("school_name").eq("id", 1).maybeSingle();
+  const { data, error } = await db
     .from("website_settings")
-    .update({ school_info: schoolInfo })
-    .eq("id", 1);
+    .upsert(
+      { id: 1, school_name: existing?.school_name || siteConfig.name, school_info: schoolInfo },
+      { onConflict: "id" },
+    )
+    .select("id");
 
   if (error) return { ok: false, error: error.message };
+  if (!data || data.length === 0) {
+    return { ok: false, error: "Permission denied saving school information. Check your admin role or SUPABASE_SERVICE_ROLE_KEY." };
+  }
 
   await logActivity(auth.supabase, auth.session.id, "Updated school information", "website_settings", "1");
   revalidatePath("/admin/school-info");
@@ -1004,24 +1028,32 @@ export async function updateWebsiteSettingsAction(input: {
 
   if (!input.school_name.trim()) return { ok: false, error: "School name is required." };
 
-  const { error } = await auth.supabase
+  const db = createSupabaseAdminClient() ?? auth.supabase;
+  const { data, error } = await db
     .from("website_settings")
-    .update({
-      school_name: input.school_name.trim(),
-      tagline: input.tagline.trim(),
-      logo_url: input.logo_url?.trim() || null,
-      address: input.address.trim(),
-      phone: input.phone.trim(),
-      email: input.email.trim(),
-      whatsapp: input.whatsapp.trim(),
-      office_hours: input.office_hours.trim(),
-      map_embed_url: input.map_embed_url.trim(),
-      socials: input.socials,
-      stats: input.stats,
-    })
-    .eq("id", 1);
+    .upsert(
+      {
+        id: 1,
+        school_name: input.school_name.trim(),
+        tagline: input.tagline.trim(),
+        logo_url: input.logo_url?.trim() || null,
+        address: input.address.trim(),
+        phone: input.phone.trim(),
+        email: input.email.trim(),
+        whatsapp: input.whatsapp.trim(),
+        office_hours: input.office_hours.trim(),
+        map_embed_url: input.map_embed_url.trim(),
+        socials: input.socials,
+        stats: input.stats,
+      },
+      { onConflict: "id" },
+    )
+    .select("id");
 
   if (error) return { ok: false, error: error.message };
+  if (!data || data.length === 0) {
+    return { ok: false, error: "Permission denied saving settings. Check your Super Admin role." };
+  }
 
   await logActivity(auth.supabase, auth.session.id, "Updated website settings", "website_settings", "1");
   revalidatePath("/admin/settings");

@@ -85,7 +85,33 @@ export function SettingsManager({ initialSettings }: { initialSettings: WebsiteS
             <Input value={tagline} onChange={(e) => setTagline(e.target.value)} className="min-h-11" />
           </div>
           <div className="sm:col-span-2">
-            <FileUploadField label="School Logo" value={logoUrl} onChange={setLogoUrl} folder="branding" />
+            <FileUploadField
+              label="School Logo"
+              value={logoUrl}
+              onChange={setLogoUrl}
+              onUploaded={async (url) => {
+                setLogoUrl(url);
+                const res = await updateWebsiteSettingsAction({
+                  school_name: schoolName,
+                  tagline,
+                  logo_url: url,
+                  address,
+                  phone,
+                  email,
+                  whatsapp,
+                  office_hours: officeHours,
+                  map_embed_url: mapEmbedUrl,
+                  socials: { facebook, instagram, x, youtube },
+                  stats: stats.filter((s) => s.label.trim()),
+                });
+                if (!res.ok) toast.error(res.error);
+                else {
+                  toast.success("School logo uploaded & saved");
+                  router.refresh();
+                }
+              }}
+              folder="branding"
+            />
           </div>
           <div>
             <label className="mb-1.5 block text-sm font-semibold text-primary">Address</label>

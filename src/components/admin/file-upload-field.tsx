@@ -9,6 +9,7 @@ import {
   parseImageStyle,
   type ImageFitMode,
 } from "@/lib/image-style";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { uploadPublicMediaAction } from "@/server/actions/admin";
 import { cn } from "@/lib/utils";
 
@@ -26,6 +27,7 @@ export function FileUploadField({
   label,
   value,
   onChange,
+  onUploaded,
   folder,
   accept = "image/*",
   placeholder = "Paste URL or upload a file…",
@@ -34,6 +36,8 @@ export function FileUploadField({
   label: string;
   value: string;
   onChange: (url: string) => void;
+  /** Optional callback invoked right after a file finishes uploading so parent forms can auto-save */
+  onUploaded?: (url: string) => void | Promise<void>;
   folder: string;
   accept?: string;
   placeholder?: string;
@@ -50,18 +54,65 @@ export function FileUploadField({
   const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    if (file.size > 15 * 1024 * 1024) {
+      toast.error("File exceeds the 15 MB upload limit.");
+      if (inputRef.current) inputRef.current.value = "";
+      return;
+    }
+
     setUploading(true);
     try {
-      const fd = new FormData();
-      fd.set("file", file);
-      fd.set("folder", folder);
-      const res = await uploadPublicMediaAction(fd);
-      if (!res.ok) {
-        toast.error(res.error);
-        return;
+      let uploadedUrl = "";
+      const cleanFolder = folder.replace(/[^a-z0-9-_]/gi, "") || "uploads";
+      const ext = file.name.includes(".") ? file.name.split(".").pop()?.toLowerCase() : "bin";
+      const baseName =
+        file.name
+          .replace(/\.[^/.]+$/, "")
+          .toLowerCase()
+          .trim()
+          .replace(/[^a-z0-9\s-]/g, "")
+          .replace(/\s+/g, "-")
+          .slice(0, 60) || "file";
+      const storagePath = `${cleanFolder}/${Date.now()}-${baseName}.${ext}`;
+
+      // 1) Try direct browser upload to Supabase Storage first (bypasses Next.js / Vercel serverless body limits)
+      const browserSupabase = createSupabaseBrowserClient();
+      if (browserSupabase) {
+        const { error: directErr } = await browserSupabase.storage
+          .from("public-media")
+          .upload(storagePath, file, {
+            contentType: file.type || "application/octet-stream",
+            upsert: true,
+          });
+        if (!directErr) {
+          const { data: pub } = browserSupabase.storage.from("public-media").getPublicUrl(storagePath);
+          uploadedUrl = pub.publicUrl;
+        }
       }
-      onChange(res.data.url);
-      toast.success("File uploaded to Supabase Storage");
+
+      // 2) Fall back to privileged Server Action (uses service role & auto-creates bucket if needed)
+      if (!uploadedUrl) {
+        const fd = new FormData();
+        fd.set("file", file);
+        fd.set("folder", cleanFolder);
+        const res = await uploadPublicMediaAction(fd);
+        if (!res.ok) {
+          toast.error(res.error);
+          return;
+        }
+        uploadedUrl = res.data.url;
+      }
+
+      onChange(uploadedUrl);
+      if (onUploaded) {
+        await onUploaded(uploadedUrl);
+      } else {
+        toast.success("File uploaded");
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Upload failed. Please try a smaller image or check your connection.";
+      toast.error(msg);
     } finally {
       setUploading(false);
       if (inputRef.current) inputRef.current.value = "";

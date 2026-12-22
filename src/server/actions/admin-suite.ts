@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { getAdminSession, type AdminRole, type AdminSession } from "@/lib/auth/session";
+import { siteConfig } from "@/lib/site-config";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 type ActionResult<T = undefined> = T extends undefined
@@ -247,16 +249,49 @@ export async function deleteSeoPageAction(id: string): Promise<ActionResult> {
 // ============================================================================
 export type HomepageConfig = Record<string, unknown>;
 
-async function readCurrentHomepageJson(supabase: SupabaseServer): Promise<Record<string, unknown>> {
-  const { data } = await supabase.from("website_settings").select("homepage_config").eq("id", 1).maybeSingle();
-  return (data?.homepage_config as Record<string, unknown> | null) ?? {};
+async function readCurrentSettingsRow(supabase: SupabaseServer): Promise<{
+  schoolName: string;
+  homepageConfig: Record<string, unknown>;
+  db: ReturnType<typeof createSupabaseAdminClient> extends infer A ? NonNullable<A> | SupabaseServer : SupabaseServer;
+}> {
+  const db = createSupabaseAdminClient() ?? supabase;
+  const { data } = await db
+    .from("website_settings")
+    .select("school_name, homepage_config")
+    .eq("id", 1)
+    .maybeSingle();
+  return {
+    schoolName: data?.school_name || siteConfig.name,
+    homepageConfig: (data?.homepage_config as Record<string, unknown> | null) ?? {},
+    db,
+  };
+}
+
+async function writeHomepageJson(
+  supabase: SupabaseServer,
+  schoolName: string,
+  nextHomepageConfig: Record<string, unknown>,
+): Promise<string | null> {
+  const db = createSupabaseAdminClient() ?? supabase;
+  const { data, error } = await db
+    .from("website_settings")
+    .upsert(
+      { id: 1, school_name: schoolName, homepage_config: nextHomepageConfig },
+      { onConflict: "id" },
+    )
+    .select("id");
+  if (error) return error.message;
+  if (!data || data.length === 0) {
+    return "Could not update website_settings (permission denied by RLS — ensure your account has Admin or Super Admin role, or set SUPABASE_SERVICE_ROLE_KEY).";
+  }
+  return null;
 }
 
 export async function updateHomepageConfigAction(config: HomepageConfig): Promise<ActionResult> {
   const auth = await requireRole(["super_admin", "admin", "editor"]);
   if ("error" in auth) return { ok: false, error: auth.error };
 
-  const current = await readCurrentHomepageJson(auth.supabase);
+  const { schoolName, homepageConfig: current } = await readCurrentSettingsRow(auth.supabase);
   const merged: Record<string, unknown> = {
     ...current,
     ...config,
@@ -265,8 +300,9 @@ export async function updateHomepageConfigAction(config: HomepageConfig): Promis
     programme_images: current.programme_images ?? {},
   };
 
-  const { error } = await auth.supabase.from("website_settings").update({ homepage_config: merged }).eq("id", 1);
-  if (error) return { ok: false, error: error.message };
+  const errMsg = await writeHomepageJson(auth.supabase, schoolName, merged);
+  if (errMsg) return { ok: false, error: errMsg };
+
   await logActivity(auth.supabase, auth.session.id, "Updated homepage layout & copy", "website_settings", "1");
   revalidatePath("/", "layout");
   revalidatePath("/admin/homepage");
@@ -288,7 +324,7 @@ export async function updateSitePageContentAction(
   if (!route.startsWith("/")) return { ok: false, error: "Invalid page route." };
   if (!pageContent.title.trim()) return { ok: false, error: "Page title is required." };
 
-  const current = await readCurrentHomepageJson(auth.supabase);
+  const { schoolName, homepageConfig: current } = await readCurrentSettingsRow(auth.supabase);
   const sitePages = ((current.site_pages ?? {}) as Record<string, unknown>);
   const nextPages = {
     ...sitePages,
@@ -301,11 +337,8 @@ export async function updateSitePageContentAction(
     },
   };
 
-  const { error } = await auth.supabase
-    .from("website_settings")
-    .update({ homepage_config: { ...current, site_pages: nextPages } })
-    .eq("id", 1);
-  if (error) return { ok: false, error: error.message };
+  const errMsg = await writeHomepageJson(auth.supabase, schoolName, { ...current, site_pages: nextPages });
+  if (errMsg) return { ok: false, error: errMsg };
 
   await logActivity(auth.supabase, auth.session.id, `Updated page content for ${route}`, "site_pages", route);
   revalidatePath("/", "layout");
@@ -318,15 +351,12 @@ export async function resetSitePageContentAction(route: string): Promise<ActionR
   const auth = await requireRole(["super_admin", "admin", "editor"]);
   if ("error" in auth) return { ok: false, error: auth.error };
 
-  const current = await readCurrentHomepageJson(auth.supabase);
+  const { schoolName, homepageConfig: current } = await readCurrentSettingsRow(auth.supabase);
   const sitePages = { ...((current.site_pages ?? {}) as Record<string, unknown>) };
   delete sitePages[route];
 
-  const { error } = await auth.supabase
-    .from("website_settings")
-    .update({ homepage_config: { ...current, site_pages: sitePages } })
-    .eq("id", 1);
-  if (error) return { ok: false, error: error.message };
+  const errMsg = await writeHomepageJson(auth.supabase, schoolName, { ...current, site_pages: sitePages });
+  if (errMsg) return { ok: false, error: errMsg };
 
   await logActivity(auth.supabase, auth.session.id, `Reset page content to default for ${route}`, "site_pages", route);
   revalidatePath("/", "layout");
@@ -339,13 +369,13 @@ export async function updateGlobalCopyAction(globalCopy: Record<string, unknown>
   const auth = await requireRole(["super_admin", "admin", "editor"]);
   if ("error" in auth) return { ok: false, error: auth.error };
 
-  const current = await readCurrentHomepageJson(auth.supabase);
+  const { schoolName, homepageConfig: current } = await readCurrentSettingsRow(auth.supabase);
   const existingGlobal = ((current.global_copy ?? {}) as Record<string, unknown>);
-  const { error } = await auth.supabase
-    .from("website_settings")
-    .update({ homepage_config: { ...current, global_copy: { ...existingGlobal, ...globalCopy } } })
-    .eq("id", 1);
-  if (error) return { ok: false, error: error.message };
+  const errMsg = await writeHomepageJson(auth.supabase, schoolName, {
+    ...current,
+    global_copy: { ...existingGlobal, ...globalCopy },
+  });
+  if (errMsg) return { ok: false, error: errMsg };
 
   await logActivity(auth.supabase, auth.session.id, "Updated global website labels & form copy", "global_copy", "1");
   revalidatePath("/", "layout");

@@ -159,17 +159,24 @@ export function HomepageManager({ initial }: { initial: HomepageConfig }) {
   const [tab, setTab] = useState<HomeTab>("hero");
   const [saving, setSaving] = useState(false);
 
-  const save = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const persistConfig = async (nextCfg: FullHomepageConfig, successMsg = "Homepage content & images saved") => {
     setSaving(true);
     try {
-      const res = await updateHomepageConfigAction(cfg as unknown as HomepageConfig);
-      if (!res.ok) return toast.error(res.error);
-      toast.success("Homepage content & images saved");
+      const res = await updateHomepageConfigAction(nextCfg as unknown as HomepageConfig);
+      if (!res.ok) {
+        toast.error(res.error);
+        return;
+      }
+      toast.success(successMsg);
       router.refresh();
     } finally {
       setSaving(false);
     }
+  };
+
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await persistConfig(cfg);
   };
 
   const tabs: { id: HomeTab; label: string }[] = [
@@ -243,7 +250,17 @@ export function HomepageManager({ initial }: { initial: HomepageConfig }) {
             <Textarea value={cfg.hero_subtitle} onChange={(e) => setCfg({ ...cfg, hero_subtitle: e.target.value })} rows={3} />
           </div>
           <div className="md:col-span-2">
-            <FileUploadField label="Hero Background Image" value={cfg.hero_image} onChange={(v) => setCfg({ ...cfg, hero_image: v })} folder="hero" />
+            <FileUploadField
+              label="Hero Background Image"
+              value={cfg.hero_image}
+              onChange={(v) => setCfg((p) => ({ ...p, hero_image: v }))}
+              onUploaded={(v) => {
+                const next = { ...cfg, hero_image: v };
+                setCfg(next);
+                return persistConfig(next, "Hero image uploaded & saved to homepage");
+              }}
+              folder="hero"
+            />
           </div>
           <div className="space-y-1.5">
             <label className="block text-sm font-semibold text-primary">Primary Button Label</label>
@@ -282,7 +299,17 @@ export function HomepageManager({ initial }: { initial: HomepageConfig }) {
             <Input value={cfg.welcome_heading} onChange={(e) => setCfg({ ...cfg, welcome_heading: e.target.value })} className="min-h-11 text-sm" />
           </div>
           <div className="md:col-span-2">
-            <FileUploadField label="Welcome Feature Image" value={cfg.welcome_image} onChange={(v) => setCfg({ ...cfg, welcome_image: v })} folder="hero" />
+            <FileUploadField
+              label="Welcome Feature Image"
+              value={cfg.welcome_image}
+              onChange={(v) => setCfg((p) => ({ ...p, welcome_image: v }))}
+              onUploaded={(v) => {
+                const next = { ...cfg, welcome_image: v };
+                setCfg(next);
+                return persistConfig(next, "Welcome image uploaded & saved to homepage");
+              }}
+              folder="hero"
+            />
           </div>
           <div className="space-y-1.5">
             <label className="block text-sm font-semibold text-primary">Button Label</label>
@@ -464,7 +491,15 @@ export function HomepageManager({ initial }: { initial: HomepageConfig }) {
                     const facilities_items = cfg.facilities_items.map((it, i) =>
                       i === idx ? { ...it, image: url } : it,
                     );
-                    setCfg({ ...cfg, facilities_items });
+                    setCfg((p) => ({ ...p, facilities_items }));
+                  }}
+                  onUploaded={(url) => {
+                    const facilities_items = cfg.facilities_items.map((it, i) =>
+                      i === idx ? { ...it, image: url } : it,
+                    );
+                    const next = { ...cfg, facilities_items };
+                    setCfg(next);
+                    return persistConfig(next, "Facility image uploaded & saved");
                   }}
                   folder="facilities"
                 />
@@ -568,7 +603,15 @@ export function HomepageManager({ initial }: { initial: HomepageConfig }) {
                     const student_life_items = cfg.student_life_items.map((it, i) =>
                       i === idx ? { ...it, image: url } : it,
                     );
-                    setCfg({ ...cfg, student_life_items });
+                    setCfg((p) => ({ ...p, student_life_items }));
+                  }}
+                  onUploaded={(url) => {
+                    const student_life_items = cfg.student_life_items.map((it, i) =>
+                      i === idx ? { ...it, image: url } : it,
+                    );
+                    const next = { ...cfg, student_life_items };
+                    setCfg(next);
+                    return persistConfig(next, "Activity image uploaded & saved");
                   }}
                   folder="student-life"
                 />
@@ -657,7 +700,17 @@ export function HomepageManager({ initial }: { initial: HomepageConfig }) {
             />
           </div>
           <div className="md:col-span-2">
-            <FileUploadField label="CTA Background Image" value={cfg.cta_image} onChange={(v) => setCfg({ ...cfg, cta_image: v })} folder="hero" />
+            <FileUploadField
+              label="CTA Background Image"
+              value={cfg.cta_image}
+              onChange={(v) => setCfg((p) => ({ ...p, cta_image: v }))}
+              onUploaded={(v) => {
+                const next = { ...cfg, cta_image: v };
+                setCfg(next);
+                return persistConfig(next, "CTA image uploaded & saved to homepage");
+              }}
+              folder="hero"
+            />
           </div>
           <div className="space-y-1.5">
             <label className="block text-sm font-semibold text-primary">Primary Button Label</label>

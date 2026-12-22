@@ -131,23 +131,30 @@ export function PagesManager({ rawHomepageConfig }: { rawHomepageConfig: Record<
     return Array.from(map.entries());
   }, []);
 
-  const savePage = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const persistPage = async (draft: ContentPage, msg = `Saved content for ${selectedRoute}`) => {
     setSavingPage(true);
     try {
       const res = await updateSitePageContentAction(selectedRoute, {
-        title: pageDraft.title,
-        eyebrow: pageDraft.eyebrow,
-        description: pageDraft.description,
-        image: pageDraft.image,
-        blocks: pageDraft.blocks,
+        title: draft.title,
+        eyebrow: draft.eyebrow,
+        description: draft.description,
+        image: draft.image,
+        blocks: draft.blocks,
       });
-      if (!res.ok) return toast.error(res.error);
-      toast.success(`Saved content for ${selectedRoute}`);
+      if (!res.ok) {
+        toast.error(res.error);
+        return;
+      }
+      toast.success(msg);
       router.refresh();
     } finally {
       setSavingPage(false);
     }
+  };
+
+  const savePage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await persistPage(pageDraft);
   };
 
   const resetPage = async () => {
@@ -339,7 +346,12 @@ export function PagesManager({ rawHomepageConfig }: { rawHomepageConfig: Record<
                   <FileUploadField
                     label="Hero Banner Image"
                     value={pageDraft.image}
-                    onChange={(url) => setPageDraft({ ...pageDraft, image: url })}
+                    onChange={(url) => setPageDraft((p) => ({ ...p, image: url }))}
+                    onUploaded={(url) => {
+                      const next = { ...pageDraft, image: url };
+                      setPageDraft(next);
+                      return persistPage(next, `Hero image uploaded & saved for ${selectedRoute}`);
+                    }}
                     folder="pages"
                   />
                 </div>
