@@ -1,16 +1,19 @@
 import { AnnouncementBar } from "@/components/layout/announcement-bar";
+import { FirstVisitPopup } from "@/components/layout/first-visit-popup";
 import { Logo } from "@/components/layout/logo";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { Container } from "@/components/ui/primitives";
-import { getActiveAnnouncements, getWebsiteSettings } from "@/lib/data/public";
+import { getActiveAnnouncements, getPublishedProgrammes, getWebsiteSettings } from "@/lib/data/public";
+import { resolveGlobalCopy } from "@/lib/site-content";
 
 export const dynamic = "force-dynamic";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const [announcements, settings] = await Promise.all([
+  const [announcements, settings, programmes] = await Promise.all([
     getActiveAnnouncements(),
     getWebsiteSettings(),
+    getPublishedProgrammes(),
   ]);
 
   if (settings.maintenance_mode) {
@@ -35,12 +38,20 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     );
   }
 
+  const globalCopy = resolveGlobalCopy(settings.homepage_config);
+
   return (
     <>
       <AnnouncementBar items={announcements} />
-      <SiteHeader settings={settings} />
+      <SiteHeader settings={settings} programmes={programmes} />
       {children}
       <SiteFooter settings={settings} />
+      <FirstVisitPopup
+        enabled={globalCopy.welcome_popup_enabled}
+        title={globalCopy.welcome_popup_title}
+        message={globalCopy.welcome_popup_message}
+        buttonLabel={globalCopy.welcome_popup_button}
+      />
     </>
   );
 }

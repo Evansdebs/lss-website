@@ -534,6 +534,44 @@ export function PagesManager({ rawHomepageConfig }: { rawHomepageConfig: Record<
             </div>
           </div>
 
+          <div className="grid gap-4 rounded-[var(--radius-card)] border border-line bg-white p-6 shadow-[var(--shadow-soft)] md:grid-cols-2">
+            <h2 className="text-lg md:col-span-2">First-Time Visitor Menu Guide Popup</h2>
+            <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-line bg-bg/50 px-4 py-3 text-sm font-semibold text-primary md:col-span-2">
+              <input
+                type="checkbox"
+                checked={globalDraft.welcome_popup_enabled}
+                onChange={(e) => setGlobalDraft({ ...globalDraft, welcome_popup_enabled: e.target.checked })}
+                className="size-4"
+              />
+              Show Menu Bar guide popup when someone visits the website for the first time
+            </label>
+            <div className="space-y-1.5">
+              <label className="block text-sm font-semibold text-primary">Popup Heading</label>
+              <Input
+                value={globalDraft.welcome_popup_title}
+                onChange={(e) => setGlobalDraft({ ...globalDraft, welcome_popup_title: e.target.value })}
+                className="min-h-11 text-sm"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label className="block text-sm font-semibold text-primary">Dismiss Button Label</label>
+              <Input
+                value={globalDraft.welcome_popup_button}
+                onChange={(e) => setGlobalDraft({ ...globalDraft, welcome_popup_button: e.target.value })}
+                className="min-h-11 text-sm"
+              />
+            </div>
+            <div className="space-y-1.5 md:col-span-2">
+              <label className="block text-sm font-semibold text-primary">Popup Message</label>
+              <Textarea
+                rows={3}
+                value={globalDraft.welcome_popup_message}
+                onChange={(e) => setGlobalDraft({ ...globalDraft, welcome_popup_message: e.target.value })}
+                className="text-sm"
+              />
+            </div>
+          </div>
+
           <div className="space-y-2 rounded-[var(--radius-card)] border border-line bg-white p-6 shadow-[var(--shadow-soft)]">
             <h2 className="text-lg">Online Application — Available Classes</h2>
             <p className="text-xs text-muted">One class level per line (shown in the &ldquo;Class Applying For&rdquo; dropdown on `/admissions/apply`).</p>

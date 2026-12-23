@@ -118,6 +118,10 @@ export type GlobalCopyConfig = {
   faq_cta_btn1_href: string;
   faq_cta_btn2_label: string;
   faq_cta_btn2_href: string;
+  welcome_popup_enabled: boolean;
+  welcome_popup_title: string;
+  welcome_popup_message: string;
+  welcome_popup_button: string;
   apply_classes: string[];
 };
 
@@ -216,6 +220,11 @@ export const DEFAULT_GLOBAL_COPY: GlobalCopyConfig = {
   faq_cta_btn1_href: "/contact",
   faq_cta_btn2_label: "Apply Online",
   faq_cta_btn2_href: "/admissions/apply",
+  welcome_popup_enabled: true,
+  welcome_popup_title: "Welcome to Our School Website",
+  welcome_popup_message:
+    "You can easily access Admissions, Academics, News, Events, Gallery, and other features anytime by clicking the Menu Bar at the top of the page.",
+  welcome_popup_button: "OK",
   apply_classes: [...classOptions],
 };
 

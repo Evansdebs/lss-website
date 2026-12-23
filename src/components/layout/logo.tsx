@@ -62,11 +62,11 @@ export function Logo({
           </svg>
         </span>
       )}
-      <span className="leading-tight">
-        <span className={cn("block font-[family-name:var(--font-heading)] text-base font-extrabold tracking-tight md:text-lg", light ? "text-white" : "text-primary")}>
+      <span className="min-w-0 leading-tight">
+        <span className={cn("block truncate font-[family-name:var(--font-heading)] text-base font-extrabold tracking-tight md:text-lg", light ? "text-white" : "text-primary")}>
           {name}
         </span>
-        <span className={cn("hidden text-[11px] font-medium uppercase tracking-[0.14em] xs:block", light ? "text-white/60" : "text-muted")}>
+        <span className={cn("hidden truncate text-[11px] font-medium uppercase tracking-[0.14em] sm:block", light ? "text-white/60" : "text-muted")}>
           {tag}
         </span>
       </span>
